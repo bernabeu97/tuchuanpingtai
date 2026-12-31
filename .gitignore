@@ -1,0 +1,32 @@
+# 依赖与构建产物
+frontend/node_modules/
+frontend/dist/
+backend/target/
+*.jar
+*.class
+*.log
+
+# IDE / 系统
+.idea/
+.vscode/
+*.iml
+.DS_Store
+Thumbs.db
+*.swp
+
+# 本地环境与凭据（严禁入库）
+.env
+.env.*
+*.env
+*.pem
+*.key
+*.p12
+*.pfx
+secret-*.txt
+application-local.yml
+application-prod.yml
+
+# 临时文件
+~$*.docx
+*.tmp
+*.bak

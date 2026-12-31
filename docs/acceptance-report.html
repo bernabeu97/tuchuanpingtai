@@ -1,0 +1,467 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="docx-page-size" content="A4" />
+<title>图传数据处理及软件管理平台 项目验收报告</title>
+<style>
+:root {
+  --fs-h1: 18pt;
+  --fs-h2: 14pt;
+  --fs-h3: 12.5pt;
+  --fs-h4: 12pt;
+  --fs-body: 12pt;
+  --fs-small: 10pt;
+  --ff-heading: "Microsoft YaHei", "微软雅黑", "SimHei", sans-serif;
+  --ff-body: "SimSun", "宋体", serif;
+  --ff-mono: "Consolas", "Courier New", monospace;
+  --lh-body: 1.6;
+  --lh-heading: 1.3;
+  --fw-bold: 700;
+  --fw-normal: 400;
+  --color-primary: #1d4ed8;
+  --color-text: #1f2937;
+  --color-muted: #6b7280;
+  --color-border: #d9e2ec;
+  --color-bg: #f5f7fb;
+  --color-highlight: #059669;
+  --color-danger: #dc2626;
+  --color-warn: #b45309;
+  --color-callout-bg: #eef4ff;
+  --fs-cover-title: 30pt;
+  --spacing-paragraph: 0.7em;
+  --spacing-section: 2em;
+  --spacing-block: 1em;
+  --margin-page: 2.2cm;
+}
+@page {
+  margin: 2.2cm 2.2cm 2.2cm 2.2cm;
+  @bottom-center { content: "第 " counter(page) " 页 / 共 " counter(pages) " 页"; font-size: 9pt; color: #6b7280; }
+}
+@page cover {
+  margin: 2.2cm 2.2cm 2.2cm 2.2cm;
+  @bottom-center { content: none; }
+}
+section[role="cover"] { page: cover; }
+body { font-family: var(--ff-body); font-size: var(--fs-body); color: var(--color-text); line-height: var(--lh-body); }
+p { font-family: var(--ff-body); font-size: var(--fs-body); text-indent: 2em; margin: 0 0 var(--spacing-paragraph) 0; text-align: left; line-height: var(--lh-body); }
+h1 { font-family: var(--ff-heading); font-size: var(--fs-h1); font-weight: var(--fw-bold); color: var(--color-primary); margin: 1.2em 0 0.6em 0; line-height: var(--lh-heading); }
+h2 { font-family: var(--ff-heading); font-size: var(--fs-h2); font-weight: var(--fw-bold); color: var(--color-text); margin: 1em 0 0.5em 0; line-height: var(--lh-heading); }
+h3 { font-family: var(--ff-heading); font-size: var(--fs-h3); font-weight: var(--fw-bold); color: var(--color-text); margin: 0.8em 0 0.4em 0; line-height: var(--lh-heading); }
+ul, ol { margin: 0 0 var(--spacing-paragraph) 0; }
+li { font-family: var(--ff-body); font-size: var(--fs-body); line-height: var(--lh-body); margin-bottom: 0.2em; }
+table { border-collapse: collapse; width: 100%; margin: 0.6em 0 0.9em 0; font-size: var(--fs-small); }
+th { background: #eef4ff; color: #1e3a8a; font-family: var(--ff-heading); font-weight: var(--fw-bold); border: 1px solid var(--color-border); padding: 5px 7px; text-align: left; font-size: var(--fs-small); }
+td { border: 1px solid var(--color-border); padding: 5px 7px; font-family: var(--ff-body); font-size: var(--fs-small); vertical-align: top; }
+caption { caption-side: top; text-align: left; font-family: var(--ff-heading); font-size: var(--fs-small); font-weight: var(--fw-bold); color: var(--color-muted); padding-bottom: 4px; }
+.cover-title { font-family: var(--ff-heading); font-size: var(--fs-cover-title); font-weight: var(--fw-bold); color: var(--color-primary); text-align: center; text-indent: 0; margin: 5cm 0 0.4em 0; line-height: 1.35; }
+.cover-sub { font-family: var(--ff-heading); font-size: 15pt; color: var(--color-text); text-align: center; text-indent: 0; margin: 0 0 2.2em 0; }
+.cover-meta { font-family: var(--ff-body); font-size: 12pt; color: var(--color-muted); text-align: center; text-indent: 0; margin: 0.3em 0; }
+.cover-kv { width: 68%; margin: 1.6em auto 0 auto; }
+.cover-kv td { border: none; padding: 3px 8px; font-size: 11pt; }
+.cover-kv td:first-child { color: var(--color-muted); width: 34%; text-align: right; }
+.cover-kv td:last-child { color: var(--color-text); font-weight: var(--fw-bold); }
+.toc-title { font-family: var(--ff-heading); font-size: var(--fs-h1); font-weight: var(--fw-bold); color: var(--color-primary); text-indent: 0; margin: 0 0 1em 0; }
+.toc-list, .toc-list ol, .toc-list ul { list-style: none; }
+.toc-list li { font-family: var(--ff-heading); font-size: 12pt; line-height: 1.9; }
+.toc-list ol li { font-size: 11pt; padding-left: 1.6em; }
+.callout { border-left: 3px solid var(--color-primary); background: var(--color-callout-bg); padding: 8px 10px; text-indent: 0; }
+.mono { font-family: var(--ff-mono); font-size: 10pt; }
+.center { text-align: center; }
+.pass { color: var(--color-highlight); font-weight: var(--fw-bold); }
+.fail { color: var(--color-danger); font-weight: var(--fw-bold); }
+.todo { color: var(--color-warn); font-weight: var(--fw-bold); }
+.sign td { height: 26px; }
+.sign-blank { color: var(--color-muted); }
+.fill td:first-child { width: 16%; background: #f8fafc; color: #1e3a8a; font-family: var(--ff-heading); font-weight: var(--fw-bold); }
+</style>
+</head>
+<body>
+
+<section role="cover">
+  <p class="cover-title">图传数据处理及软件管理平台<br/>项目验收报告</p>
+  <p class="cover-sub">一期交付 · 材料审查与现场复核 · 分项结论与签字确认</p>
+  <p class="cover-meta">版本 V1.0 · 编制日期 2026-12-30</p>
+  <table class="cover-kv">
+    <tr><td>项目名称</td><td>图传数据处理及软件管理平台（video-platform）</td></tr>
+    <tr><td>验收阶段</td><td>一期交付（演示数据环境）</td></tr>
+    <tr><td>验收依据</td><td>《图传平台与具身训练技术方案》第一篇 + 测试报告 + 操作说明 + 架构说明</td></tr>
+    <tr><td>验收方式</td><td>资料审查 + 2026-12-30 环境只读复核</td></tr>
+    <tr><td>验收结论</td><td>建议「有条件通过」【待验收组确认】</td></tr>
+  </table>
+</section>
+
+<section role="cover">
+<nav class="doc-toc" aria-label="文档目录">
+  <p class="toc-title">目录</p>
+  <ol class="toc-list">
+    <li><a href="#c1">一、项目基本信息</a></li>
+    <li><a href="#c2">二、验收依据与范围</a>
+      <ol>
+        <li><a href="#c2-1">（一）验收依据</a></li>
+        <li><a href="#c2-2">（二）验收范围</a></li>
+        <li><a href="#c2-3">（三）验收边界与不在范围内的内容</a></li>
+      </ol>
+    </li>
+    <li><a href="#c3">三、验收内容与标准</a>
+      <ol>
+        <li><a href="#c3-1">（一）总体验收标准</a></li>
+        <li><a href="#c3-2">（二）结论判定口径</a></li>
+      </ol>
+    </li>
+    <li><a href="#c4">四、验收过程与结果</a>
+      <ol>
+        <li><a href="#c4-1">（一）验收过程记录</a></li>
+        <li><a href="#c4-2">（二）分项验收结果</a></li>
+        <li><a href="#c4-3">（三）结果统计</a></li>
+      </ol>
+    </li>
+    <li><a href="#c5">五、交付成果与文档核对</a>
+      <ol>
+        <li><a href="#c5-1">（一）交付成果清单</a></li>
+        <li><a href="#c5-2">（二）文档核对</a></li>
+        <li><a href="#c5-3">（三）缺失材料</a></li>
+      </ol>
+    </li>
+    <li><a href="#c6">六、问题清单与整改状态</a></li>
+    <li><a href="#c7">七、验收结论与签字确认栏</a>
+      <ol>
+        <li><a href="#c7-1">（一）验收结论</a></li>
+        <li><a href="#c7-2">（二）签字确认栏</a></li>
+      </ol>
+    </li>
+  </ol>
+</nav>
+</section>
+
+<section role="body" data-page-restart="1">
+
+<h1 id="c1">一、项目基本信息</h1>
+<table>
+  <caption>表 1 项目基本信息表</caption>
+  <thead><tr><th style="width:20%">项目</th><th style="width:80%">内容</th></tr></thead>
+  <tbody>
+    <tr><td>项目名称</td><td>图传数据处理及软件管理平台</td></tr>
+    <tr><td>项目代号 / 系统标识</td><td>video-platform（后端包名 <span class="mono">com.videoiot</span>，前端工程 <span class="mono">video-platform-frontend</span>）</td></tr>
+    <tr><td>建设内容概述</td><td>面向多路视频流统一接入、传输保障、录像与图像增强、智能告警闭环、数据治理、系统运维、用户权限与开放接口的 B/S 管理系统；覆盖 15 个业务功能模块、4 类开放接口、登录页与工作台，共 17 个页面</td></tr>
+    <tr><td>建设单位</td><td>【待补充】</td></tr>
+    <tr><td>承建单位</td><td>【待补充】</td></tr>
+    <tr><td>监理单位（如适用）</td><td>【待补充】</td></tr>
+    <tr><td>项目负责人 / 联系人</td><td>【待补充】</td></tr>
+    <tr><td>合同编号 / 立项批复号</td><td>【待补充】</td></tr>
+    <tr><td>项目启动与合同周期</td><td>【待补充】（现有资料仅记录 2026-12-29 完成开发、测试与部署）</td></tr>
+    <tr><td>本期交付版本</td><td>V1.0（一期交付，演示数据环境）</td></tr>
+    <tr><td>部署日期</td><td>2026-12-29（systemd 服务 <span class="mono">video-platform.service</span> 本次启动时间 2026-12-29 18:49:09）</td></tr>
+    <tr><td>部署服务器</td><td>180.130.109.231（内网 192.168.0.212），Ubuntu 24.04.4 LTS，32 vCPU，62 GB 内存，数据盘 /data 504 GB</td></tr>
+    <tr><td>运行环境</td><td>OpenJDK 17.0.21.1；Spring Boot 3.2.5；MySQL 8.0.46（Docker 容器 <span class="mono">video-mysql</span>，127.0.0.1:3317）；Nginx 1.24.0；后端监听 127.0.0.1:18090</td></tr>
+    <tr><td>访问入口</td><td>公网 <span class="mono">http://180.130.109.231:9502/</span>（2026-12-30 复核 HTTP 200）；内网 <span class="mono">http://192.168.0.212:8082/</span>；8082 端口未在云安全组放通，仅内网可达</td></tr>
+    <tr><td>代码与文档位置</td><td>源码 <span class="mono">K:/WorkBuddyFiles/项目/video-platform/</span>；文档 <span class="mono">.../docs/</span>；服务器部署 <span class="mono">/data/video-platform/</span></td></tr>
+    <tr><td>验收类型</td><td>交付验收（资料审查 + 环境复核 + 测试结果核验）</td></tr>
+    <tr><td>验收日期</td><td>材料核对与现场复核：2026-12-30；正式验收会议日期：【待补充】</td></tr>
+    <tr><td>报告编制人 / 审核人</td><td>【待补充】</td></tr>
+  </tbody>
+</table>
+
+<h1 id="c2">二、验收依据与范围</h1>
+
+<h2 id="c2-1">（一）验收依据</h2>
+<table>
+  <caption>表 2 验收依据文件清单</caption>
+  <thead><tr><th style="width:5%">序号</th><th style="width:30%">依据文件 / 材料</th><th style="width:20%">版本 / 日期</th><th style="width:45%">引用内容与用途</th></tr></thead>
+  <tbody>
+    <tr><td class="center">1</td><td>《图传平台与具身训练技术方案》第一篇「图传数据处理及软件管理平台」</td><td>提供版，文件时间 2026-12-29</td><td>建设目标、建设范围、建设原则、总体架构、15 个功能子模块、4 类接口；作为功能验收的需求基准</td></tr>
+    <tr><td class="center">2</td><td>需求原型材料：图传平台截图 3 张、演示录屏 1 段</td><td>2026-12-29</td><td>页面结构、交互流程与视觉风格参照</td></tr>
+    <tr><td class="center">3</td><td>《图传平台-测试报告》</td><td>V1.0 · 2026-12-29</td><td>118 项接口用例、17 屏页面校验、10 项核心交互、演示数据统计、遗留事项</td></tr>
+    <tr><td class="center">4</td><td>测试原始记录 <span class="mono">/root/vp_api_test.py</span>、<span class="mono">/root/vp_api_test_result.json</span></td><td>2026-12-29 18:49–18:50</td><td>复核结果：total 118、passed 118、failed 0（2026-12-30 读取）</td></tr>
+    <tr><td class="center">5</td><td>《图传平台-操作说明与演示文档》</td><td>V1.0 · 2026-12-29</td><td>17 屏逐页操作、演示路径、开放接口调用示例、常见问题</td></tr>
+    <tr><td class="center">6</td><td>《图传平台-系统架构与功能模块说明》</td><td>V1.0 · 2026-12-30</td><td>四层架构、23 个模块职责、34 张表、协作关系与边界事实</td></tr>
+    <tr><td class="center">7</td><td>现场只读复核记录</td><td>2026-12-30</td><td>服务状态、端口监听、ufw 规则、健康检查、开放接口、数据库 34 表与各表记录数统计</td></tr>
+    <tr><td class="center">8</td><td>适用标准与规范（如等保、GB/T 28181 等）</td><td>【待补充】</td><td>现有资料未明确列出适用标准清单，验收时按需求文档「安全合规与可审计」原则性要求核对</td></tr>
+  </tbody>
+</table>
+
+<h2 id="c2-2">（二）验收范围</h2>
+<p>本次验收针对「图传数据处理及软件管理平台」一期交付版本，范围包括：</p>
+<ul>
+  <li><b>功能范围</b>：登录页、工作台首页及 15 个业务模块（视频接入、实时传输、链路保障、安全机制、远程控制、平台联动、扩展能力、实时视频预览、录像管理、图像增强、智能告警、数据管理、系统运维、用户权限管理、用户中心设置），合计 17 个页面。</li>
+  <li><b>接口范围</b>：后端 15 个控制器 102 个 REST 接口；4 类开放接口（<span class="mono">/api/open/stream|alerts|devices|users</span>）及接入方凭证管理。</li>
+  <li><b>数据范围</b>：<span class="mono">video_platform</span> 库 34 张表及 SeedService 初始化的演示数据。</li>
+  <li><b>部署范围</b>：服务器部署、systemd 进程托管、Nginx 站点与反向代理、ufw 与云安全组入口放通（公网 9502）。</li>
+  <li><b>文档范围</b>：测试报告、操作说明与演示文档、系统架构与功能模块说明及 17 张页面截图。</li>
+</ul>
+
+<h2 id="c2-3">（三）验收边界与不在范围内的内容</h2>
+<ul>
+  <li><b>具身训练空间数据采集管理平台</b>不在本次验收范围（为用户另行立项的独立项目，部署于 8083 端口）。</li>
+  <li><b>真实流媒体接入与转发</b>（RTSP/GB28181 实解码、WebRTC/HLS/FLV 播放、录像文件落盘）不在本期交付范围；平台交付形态为业务数据与流程管理系统，实时预览与回放为占位画面。</li>
+  <li><b>真实云台设备、真实算法推理引擎的实机联调</b>不在本期范围；相关能力以指令落库、算法清单与配置管理形式交付。</li>
+  <li>同机部署的其他项目（WeKnora、sensitive-check、mes、wms、aps、em、vms 等）不在本次验收范围，验收仅确认图传平台自身进程与端口，未改动其他服务。</li>
+</ul>
+
+<h1 id="c3">三、验收内容与标准</h1>
+
+<h2 id="c3-1">（一）总体验收标准</h2>
+<table>
+  <caption>表 3 验收维度与通过标准</caption>
+  <thead><tr><th style="width:18%">验收维度</th><th style="width:52%">验收标准</th><th style="width:30%">对应需求出处</th></tr></thead>
+  <tbody>
+    <tr><td>功能完整性</td><td>需求文档 15 个功能子模块、4 类开放接口、登录与工作台均有对应页面与后端接口，页面可正常渲染且展示真实数据库数据，无空表、无控制台报错</td><td>技术方案 三、系统功能模块；测试报告 四</td></tr>
+    <tr><td>接口正确性</td><td>全部 REST 接口按统一响应 <span class="mono">{code,msg,data}</span> 返回；接口测试用例通过率 100%；鉴权拦截、错误验证码、令牌失效、开放接口错误凭证均返回 401 或业务报错</td><td>测试报告 三；测试结果 JSON</td></tr>
+    <tr><td>业务闭环</td><td>设备→链路→预览→控制；告警→处置→推送→归档→导出审批；权限→登录→菜单→审计 三条主线可完整走通并落库</td><td>技术方案 一（三）数据流与业务闭环；架构说明 六</td></tr>
+    <tr><td>数据与部署</td><td>数据库 34 张表建立；演示数据覆盖设备、告警、录像、增强算法、联动平台、接入方、用户角色等；服务由 systemd 托管处于 active；公网入口返回 200 且健康检查 db=UP</td><td>技术方案 二（四）部署与扩展设计；架构说明 五</td></tr>
+    <tr><td>安全合规</td><td>口令 BCrypt 存储；图形验证码；连续失败锁定与会话超时；未授权访问 401；操作审计留痕；导出审批；原始视频证据保全原则；传输通道加密</td><td>技术方案「安全合规与可审计」「原始保全、增强可选」；安全机制子模块</td></tr>
+    <tr><td>文档交付</td><td>测试报告、操作说明、架构说明齐备且与实测一致；交付成果可核对（源码、构建产物、部署文件、测试记录）</td><td>用户交付要求（测试 + 操作说明演示文档）</td></tr>
+  </tbody>
+</table>
+
+<h2 id="c3-2">（二）结论判定口径</h2>
+<p>本报告对每个验收项给出单一结论，口径如下：</p>
+<table>
+  <caption>表 4 验收结论判定口径</caption>
+  <thead><tr><th style="width:14%">结论</th><th style="width:86%">判定含义</th></tr></thead>
+  <tbody>
+    <tr><td class="pass">通过</td><td>有需求依据、有可核对的实现与测试/复核证据，且证据覆盖该项全部要求。</td></tr>
+    <tr><td class="fail">不通过</td><td>需求有明确要求，但现有实现缺失、仅以配置项声明或模拟方式示意、与要求存在实质差距，需整改后复验。</td></tr>
+    <tr><td class="todo">待补充</td><td>能力已部分交付但缺少关键环节（如真实流媒体、真实推理引擎、真实外发），或缺少验收证据/材料，需补充材料或补充验证后再定论；不代表已通过，也不直接判定为缺陷。</td></tr>
+  </tbody>
+</table>
+
+<h1 id="c4">四、验收过程与结果</h1>
+
+<h2 id="c4-1">（一）验收过程记录</h2>
+<table>
+  <caption>表 5 验收过程记录</caption>
+  <thead><tr><th style="width:5%">步骤</th><th style="width:16%">时间</th><th style="width:44%">内容</th><th style="width:35%">输出 / 证据</th></tr></thead>
+  <tbody>
+    <tr><td class="center">1</td><td>2026-12-29 18:10–18:50</td><td>依据需求文档第一篇完成图传平台开发：后端 Spring Boot 3.2.5（15 控制器 / 102 接口 / 34 表）、前端 Vue 3.5（18 视图）</td><td>源码 <span class="mono">K:/WorkBuddyFiles/项目/video-platform/</span>；构建产物 jar 24,904,880 B、dist 24 个文件 2.9 MB</td></tr>
+    <tr><td class="center">2</td><td>2026-12-29 18:34–18:50</td><td>部署至 180.130.109.231：MySQL 容器、systemd 服务、Nginx 站点 8082、ufw 放行；SeedService 首次灌入演示数据</td><td>部署目录 <span class="mono">/data/video-platform/</span>；服务启动 18:49:09，日志显示「基础数据已存在，跳过初始化」</td></tr>
+    <tr><td class="center">3</td><td>2026-12-29 18:49–18:50</td><td>后端接口自动化测试 118 项在服务器侧执行</td><td><span class="mono">/root/vp_api_test_result.json</span>：total 118、passed 118、failed 0</td></tr>
+    <tr><td class="center">4</td><td>2026-12-29 19:00 前后</td><td>浏览器经本地 SSH 隧道访问 8082，逐页校验 17 屏渲染与数据加载，执行 10 项核心交互</td><td>测试报告 四、五；17 张页面截图 <span class="mono">docs/shots/01..17</span></td></tr>
+    <tr><td class="center">5</td><td>2026-12-29 19:04–19:06</td><td>生成《测试报告》《操作说明与演示文档》（DOCX + HTML 源）</td><td><span class="mono">docs/图传平台-测试报告.docx</span>（22,900 B）、<span class="mono">docs/图传平台-操作说明与演示文档.docx</span>（2,812,857 B）</td></tr>
+    <tr><td class="center">6</td><td>2026-12-30 08:50–08:55</td><td>核对联通云安全组入方向规则，实测空闲端口，选定 9502 作为公网入口；Nginx 增加 9502 监听、ufw 放行</td><td>公网 <span class="mono">http://180.130.109.231:9502/</span> 返回 200；<span class="mono">/api/health</span> db=UP</td></tr>
+    <tr><td class="center">7</td><td>2026-12-30 09:09</td><td>整理《系统架构与功能模块说明》</td><td><span class="mono">docs/图传平台-系统架构与功能模块说明.docx</span>（41,217 B）</td></tr>
+    <tr><td class="center">8</td><td>2026-12-30 11:50 前后</td><td>验收材料复核：只读探测服务器服务状态、端口、ufw、健康检查、开放接口；按表统计数据库 34 张表及 30 张核心表记录数；核对三份文档与源码</td><td>本报告表 6–表 10 所列复核数据</td></tr>
+  </tbody>
+</table>
+
+<h2 id="c4-2">（二）分项验收结果</h2>
+<p>按「功能模块 / 接口与集成 / 数据与部署 / 安全与合规 / 文档与交付」五个维度共拆分为 40 个验收项，逐项结论如下。</p>
+
+<h3>1. 功能模块（17 项）</h3>
+<table>
+  <caption>表 6 功能模块分项验收结果</caption>
+  <thead><tr><th style="width:6%">编号</th><th style="width:15%">验收项</th><th style="width:36%">验收标准与证据</th><th style="width:11%">结论</th><th style="width:32%">说明</th></tr></thead>
+  <tbody>
+    <tr><td class="center">F01</td><td>登录与认证</td><td>图形验证码、登录校验、失败锁定、会话超时、登出、改密后令牌失效。证据：测试报告 表 2（认证 7 项全过）、表 3 安全用例、表 5 第 1 项；<span class="mono">AuthController</span> 实现 lockMap、session_timeout 读取</td><td class="center pass">通过</td><td>测试报告记录连续失败 5 次锁定 15 分钟、会话 30 分钟，与代码默认值一致</td></tr>
+    <tr><td class="center">F02</td><td>工作台首页</td><td>KPI、告警趋势/类型、点位状态、待办、最近审计。证据：测试报告 表 4 第 1 行（2 表 3 图 4 卡，通过）、表 2 工作台 7 项全过；工作台数据与演示数据一致</td><td class="center pass">通过</td><td>带宽图在无采样时按兜底逻辑合成 12 点，已在架构说明中说明</td></tr>
+    <tr><td class="center">F03</td><td>视频接入</td><td>设备与分组 CRUD、协议/状态/分组筛选、重启、心跳、取流会话、抓拍。证据：测试报告 表 2 该模块 20 项全过、表 5 第 4 项；线上 device 24 条、device_group 7 条</td><td class="center pass">通过</td><td>取流仅写 stream_session 并返回约定 playUrl，不含实流</td></tr>
+    <tr><td class="center">F04</td><td>实时传输</td><td>码流策略、自适应、码率明细。证据：测试报告 表 2「实时传输与链路保障」6 项全过、表 4 第 3 行；线上 link_quality 192 条</td><td class="center pass">通过</td><td>传输指标为链路采样数据，未接真实转发</td></tr>
+    <tr><td class="center">F05</td><td>链路保障</td><td>链路概览、趋势、质量分布、重连、边缘缓存与断点续传展示。证据：测试报告 表 2 同组 6 项全过、表 4 第 4 行</td><td class="center pass">通过</td><td>重连会回写设备状态与心跳，已实现落库</td></tr>
+    <tr><td class="center">F06</td><td>安全机制（策略/访问控制/审计/导出审批）</td><td>登录策略读写、访问控制、导出审批创建/通过/驳回、登录统计。证据：测试报告 表 2 安全机制 8 项全过、表 5 第 7 项（待审批数减 1）；线上 sys_export_approval 13 条</td><td class="center pass">通过</td><td>传输加密另列 S05 单项判定</td></tr>
+    <tr><td class="center">F07</td><td>远程控制</td><td>方向、变焦聚焦、预置位调用、参数修改、远程重启。证据：测试报告 表 2 设备类含云台/预置位/重启用例、表 5 第 3 项；线上 ptz_preset 90 条、ptz_command 26 条</td><td class="center pass">通过</td><td>指令为落库记录，未对接真实球机</td></tr>
+    <tr><td class="center">F08</td><td>平台联动</td><td>平台 CRUD、测试推送、启停切换、推送日志。证据：测试报告 表 2 平台联动 8 项全过、表 5 第 9 项；线上 platform_link 4 条、link_push_log 29 条</td><td class="center todo">待补充</td><td>「测试」仅写入 link_push_log 记录（SUCCESS、耗时 86ms），未真实向第三方 HTTP/MQTT/Kafka 外发；需求「第三方平台接口对接」需真实外发后复验（Q-04）</td></tr>
+    <tr><td class="center">F09</td><td>扩展能力</td><td>分组、存储节点扩容、协议分布、扩展模板。证据：测试报告 表 2 扩展能力 5 项全过、表 4 第 8 行；线上 storage_node 6 条</td><td class="center pass">通过</td><td>扩容为容量字段调整与节点登记</td></tr>
+    <tr><td class="center">F10</td><td>实时视频预览</td><td>1/4/9/16 分屏、码流切换、抓拍取证、云台面板。证据：测试报告 表 4 第 9 行（通过）、表 5 第 2、3 项；线上 snapshot 13 条、stream_session 11 条</td><td class="center todo">待补充</td><td>画面为深色渐变占位，无真实 RTSP 解码；<span class="mono">/api/screen/stream/{id}</span> 仅在鉴权白名单出现、无对应控制器实现（Q-01）</td></tr>
+    <tr><td class="center">F11</td><td>录像管理</td><td>录像计划 CRUD、录像检索分页、回放抽屉、导出申请。证据：测试报告 表 2 录像管理 9 项全过、表 5 第 6 项；线上 recording 60 条、record_plan 5 条</td><td class="center todo">待补充</td><td>回放为占位画面且无真实录像文件；导出仅生成 PENDING 审批单，未生成可下载片段（Q-01、Q-06）</td></tr>
+    <tr><td class="center">F12</td><td>图像增强</td><td>9 类算法清单、启停、配置增删改、副本原则声明。证据：测试报告 表 2 图像增强 7 项全过、表 5 第 8 项；线上 enhance_algo 9 条、enhance_config 5 条</td><td class="center todo">待补充</td><td>仅管理算法清单与配置，无实际图像处理推理/滤镜执行；需求「低照度增强、去噪、防抖」等需真实处理能力补验（Q-05）</td></tr>
+    <tr><td class="center">F13</td><td>智能告警</td><td>规则 CRUD、事件多条件筛选、详情与处置流水、确认/处置/关闭状态机、推送、统计。证据：测试报告 表 2 智能告警 12 项全过、表 2 告警事件 56 条、处置记录 49 条</td><td class="center todo">待补充</td><td>告警管理闭环与状态流转已验证；前端目标识别算法（人员/车辆/入侵等识别、模型配置与阈值调节）未接入推理引擎，仅以规则与事件数据呈现（Q-05）</td></tr>
+    <tr><td class="center">F14</td><td>数据管理</td><td>数据概览、标签增删、事件归档、备份登记、导出申请。证据：测试报告 表 2 数据管理 6 项全过、表 4 第 13 行；线上 data_tag 7 条、event_archive 14 条、sys_backup 6 条</td><td class="center pass">通过</td><td>备份恢复与真实导出另列 D05 / Q-06</td></tr>
+    <tr><td class="center">F15</td><td>系统运维</td><td>运行概览、审计日志分页与筛选、参数保存、服务状态与重启登记、配置备份登记。证据：测试报告 表 2 系统运维 5 项全过、表 4 第 14 行；线上 sys_audit_log 183 条、service_status 6 条、sys_config 14 条</td><td class="center pass">通过</td><td>「重启服务」为登记动作，不真实重启进程（说明见 Q-07）</td></tr>
+    <tr><td class="center">F16</td><td>用户权限管理</td><td>组织/角色/用户 CRUD、重置密码、菜单权限、数据权限、登录策略、审计查询。证据：测试报告 表 2 用户权限管理 13 项全过、表 2「个人中心与角色」6 项全过；线上 sys_org 5、sys_role 4、sys_user 5、sys_menu 20、sys_role_menu 62</td><td class="center pass">通过</td><td>admin 账号不可删除；角色登录返回对应菜单已在安全用例验证</td></tr>
+    <tr><td class="center">F17</td><td>用户中心设置</td><td>个人资料修改、修改密码、登录信息展示。证据：测试报告 表 4 第 17 行（通过）、表 2 个人中心 6 项全过</td><td class="center pass">通过</td><td>改密后令牌失效已由接口用例覆盖</td></tr>
+  </tbody>
+</table>
+
+<h3>2. 接口与集成（4 项）</h3>
+<table>
+  <caption>表 7 接口与集成分项验收结果</caption>
+  <thead><tr><th style="width:6%">编号</th><th style="width:15%">验收项</th><th style="width:36%">验收标准与证据</th><th style="width:11%">结论</th><th style="width:32%">说明</th></tr></thead>
+  <tbody>
+    <tr><td class="center">I01</td><td>REST 接口完整性</td><td>15 控制器 102 个映射接口；接口测试 118 项全部通过。证据：测试报告 表 2；<span class="mono">/root/vp_api_test_result.json</span>（2026-12-30 读取 total 118 / passed 118 / failed 0）；源码 <span class="mono">grep</span> 统计 102 个映射注解</td><td class="center pass">通过</td><td>首次执行 13 项误报系脚本对无 data 返回体接口的校验规则问题，修正脚本后复跑全过（测试报告 已说明）</td></tr>
+    <tr><td class="center">I02</td><td>4 类开放接口与鉴权</td><td>stream/alerts/devices/users 四类接口；appKey+appSecret 鉴权；成功/401/403 写 api_call_log；接入方 CRUD 与启停。证据：测试报告 表 2 接口服务 9 项全过、表 5 第 10 项；2026-12-30 复核 <span class="mono">/api/open/devices</span> 返回 total 24 台设备明细；线上 api_client 3 条、api_call_log 36 条</td><td class="center pass">通过</td><td>与需求「视频流、告警、设备状态、用户权限接口」对应；stream 接口返回约定地址，不含实流</td></tr>
+    <tr><td class="center">I03</td><td>开放接口限流与幂等</td><td>需求「接口具备鉴权、限流、幂等和调用日志能力」。证据：源码中 <span class="mono">rate_limit</span> 仅作为 api_client 字段与 sys_config 参数保存，无请求计数/拦截逻辑；无幂等键处理</td><td class="center fail">不通过</td><td>限流与幂等未实现，仅登记了限流数值；接口级 429 响应与幂等去重需开发后复验（Q-03）</td></tr>
+    <tr><td class="center">I04</td><td>第三方联动推送（Webhook/MQTT/Kafka/HTTP）</td><td>需求「告警事件推送、第三方平台接口对接」。证据：线上 platform_link 4 条（WEBHOOK 3、HTTP 1，其中 DISCONNECTED 1 条），推送仅写入 link_push_log</td><td class="center todo">待补充</td><td>无真实网络外发与失败重试；需接入真实回调地址后补验（Q-04）</td></tr>
+  </tbody>
+</table>
+
+<h3>3. 数据与部署（6 项）</h3>
+<table>
+  <caption>表 8 数据与部署分项验收结果</caption>
+  <thead><tr><th style="width:6%">编号</th><th style="width:15%">验收项</th><th style="width:36%">验收标准与证据</th><th style="width:11%">结论</th><th style="width:32%">说明</th></tr></thead>
+  <tbody>
+    <tr><td class="center">D01</td><td>数据库表结构与初始化</td><td>schema.sql 34 个 CREATE TABLE；线上 <span class="mono">information_schema</span> 实测 34 张表；SeedService 幂等（sys_user 有数据则跳过）。证据：2026-12-30 复核查询、启动日志「基础数据已存在，跳过初始化」</td><td class="center pass">通过</td><td>测试报告 表 1 写「35 张表」与实测 34 张表不一致，属文档笔误，见 Q-09</td></tr>
+    <tr><td class="center">D02</td><td>演示数据完整性</td><td>2026-12-30 实测核心表记录数：device 24、device_group 7、alert_event 56、alert_rule 8、recording 60、record_plan 5、enhance_algo 9、enhance_config 5、platform_link 4、link_push_log 29、api_client 3、api_call_log 36、sys_user 5、sys_role 4、sys_org 5、sys_menu 20、sys_role_menu 62、sys_audit_log 183、sys_export_approval 13、ptz_preset 90、ptz_command 26、data_tag 7、storage_node 6、sys_backup 6、snapshot 13、link_quality 192、stream_session 11、service_status 6、sys_config 14、event_archive 14、alert_dispose_log 49、sys_notice 5</td><td class="center pass">通过</td><td>测试报告 表 6 的 link_push_log 24→29、api_call_log 35→36、ptz_command 17→26、sys_audit_log 160→183 系测试与演示操作后新增记录，属正常漂移</td></tr>
+    <tr><td class="center">D03</td><td>服务部署与进程托管</td><td>systemd <span class="mono">video-platform</span> active（启动 2026-12-29 18:49:09）；nginx active；监听 127.0.0.1:18090（java pid 620524）、127.0.0.1:3317（docker-proxy）、0.0.0.0:8082 与 0.0.0.0:9502（nginx）；jar sha256 前缀 <span class="mono">2411861e…</span>（24,904,880 B，2026-12-29 18:48）</td><td class="center pass">通过</td><td>部署目录 /data/video-platform 含 backend/frontend/deploy/logs/backup/archive 等</td></tr>
+    <tr><td class="center">D04</td><td>公网入口可用性</td><td>2026-12-30 复核 <span class="mono">http://180.130.109.231:9502/</span> HTTP 200；<span class="mono">/api/health</span> 返回 status=UP、db=UP、devices=24、alerts=56；ufw 已放行 9502/tcp 与 8082/tcp（注释 video platform web）</td><td class="center pass">通过</td><td>8082 未在云安全组放通（外网超时），仅内网与隧道使用；公网以 9502 交付</td></tr>
+    <tr><td class="center">D05</td><td>配置备份与恢复</td><td>需求「支持配置备份与恢复」。证据：源码仅存在 sys_backup 备份登记与备份记录页，无恢复接口与恢复功能；无恢复演练记录</td><td class="center todo">待补充</td><td>备份登记通过（F15）；恢复能力需开发并演练（Q-06）</td></tr>
+    <tr><td class="center">D06</td><td>性能与并发</td><td>需求未给出量化指标；验收材料无压力测试、并发预览路数、存储容量周期等测试记录</td><td class="center todo">待补充</td><td>需补充性能测试方案与报告，明确并发路数、响应时间基线（Q-11）</td></tr>
+  </tbody>
+</table>
+
+<h3>4. 安全与合规（7 项）</h3>
+<table>
+  <caption>表 9 安全与合规分项验收结果</caption>
+  <thead><tr><th style="width:6%">编号</th><th style="width:15%">验收项</th><th style="width:36%">验收标准与证据</th><th style="width:11%">结论</th><th style="width:32%">说明</th></tr></thead>
+  <tbody>
+    <tr><td class="center">S01</td><td>口令安全存储</td><td>BCrypt 存储（AuthController/UserController 使用 BCryptPasswordEncoder）；密码长度不少于 8 位；登录策略 <span class="mono">sys_login_policy</span> 1 条。证据：源码与测试报告 表 2</td><td class="center pass">通过</td><td>—</td></tr>
+    <tr><td class="center">S02</td><td>登录失败锁定与会话超时</td><td>max_retry 5、lock_minutes 15、session_timeout 30 生效；验证码校验。证据：测试报告 表 3（错误验证码、登出令牌失效通过）；源码 lockMap 与策略读取</td><td class="center pass">通过</td><td>锁定计数在内存，服务重启后清零（与内存会话一致）</td></tr>
+    <tr><td class="center">S03</td><td>访问控制与未授权拦截</td><td>未带令牌访问受保护接口 401；<span class="mono">/api/open/clients</span> 未鉴权 401；开放接口错误凭证 401；4 角色登录返回各自菜单。证据：测试报告 表 3、表 2</td><td class="center pass">通过</td><td>角色菜单由 sys_role_menu 控制（62 条绑定关系）</td></tr>
+    <tr><td class="center">S04</td><td>审计留痕与导出审批</td><td>写操作统一经 AuditService 写 sys_audit_log（线上 183 条）；导出统一写 sys_export_approval（13 条），仅 SecurityController 可改审批状态。证据：测试报告 表 5 第 7 项；线上记录数</td><td class="center pass">通过</td><td>默认保留 180 天为配置项 <span class="mono">ops.log_retention_days=180</span></td></tr>
+    <tr><td class="center">S05</td><td>传输加密（TLS/HTTPS）</td><td>需求「视频流传输及接口调用采用加密通道」。证据：Nginx 站点配置含 ssl 指令 0 处，仅 HTTP 8082/9502；<span class="mono">crypto.tls_enabled=true</span> 仅为 sys_config 展示值，未实际启用 TLS/HTTPS</td><td class="center fail">不通过</td><td>需部署证书并启用 HTTPS，或将该项降级为「二期整改」并由建设单位书面确认（Q-02）</td></tr>
+    <tr><td class="center">S06</td><td>原始视频证据保全</td><td>增强算法强制 <span class="mono">apply_scope='DISPLAY_COPY'</span> 与 principle 声明；<span class="mono">raw.stream_preserve=true</span>；抓拍 source=ORIGINAL。证据：架构说明 六（二）；EnhanceController 源码</td><td class="center pass">通过</td><td>属契约与配置级保障；真实算法接入后须保持只读原片</td></tr>
+    <tr><td class="center">S07</td><td>默认口令与演示账号</td><td>演示账号 admin/Admin@123456、operator/Operator@123456、auditor/Auditor@123456、viewer/Viewer@123456 为公开演示口令；开放接口演示凭证 ak_demo_platform_01 / sk_demo_secret_platform_01 在操作文档中公开</td><td class="center fail">不通过</td><td>上线（非演示）前须改强口令并轮换接入方密钥（Q-08）</td></tr>
+  </tbody>
+</table>
+
+<h3>5. 文档与交付（6 项）</h3>
+<table>
+  <caption>表 10 文档与交付分项验收结果</caption>
+  <thead><tr><th style="width:6%">编号</th><th style="width:15%">验收项</th><th style="width:36%">验收标准与证据</th><th style="width:11%">结论</th><th style="width:32%">说明</th></tr></thead>
+  <tbody>
+    <tr><td class="center">T01</td><td>测试报告</td><td>《图传平台-测试报告》V1.0：118 接口、17 屏、10 交互、演示数据、遗留事项；与测试结果 JSON 一致（118/118）</td><td class="center pass">通过</td><td>存在 2 处数据笔误（35 张表→34；遗留事项中 8082 外网入口现状已变化），需更正（Q-09、Q-10）</td></tr>
+    <tr><td class="center">T02</td><td>操作说明与演示文档</td><td>《图传平台-操作说明与演示文档》V1.0：17 屏逐页操作、演示路径、开放接口示例、常见问题，含 17 张实拍截图</td><td class="center pass">通过</td><td>第八节写「8082 外网超时，需放通 8082」，现公网入口已为 9502，建议更新为最新访问地址（Q-10）</td></tr>
+    <tr><td class="center">T03</td><td>系统架构与功能模块说明</td><td>《系统架构与功能模块说明》V1.0：四层架构、23 模块、102 接口、34 表、三条协作主线、边界事实；与源码实测一致</td><td class="center pass">通过</td><td>—</td></tr>
+    <tr><td class="center">T04</td><td>源码与构建产物</td><td>后端 25 个主程序 Java 文件（另 1 个测试类；15 控制器共 1704 行）、schema.sql 34 表；前端 20 个 Vue 文件、dist 24 文件 2.9 MB；服务器 jar 与 dist 可核对</td><td class="center pass">通过</td><td>本地目录 <span class="mono">K:/WorkBuddyFiles/项目/video-platform</span> 未纳入 Git 版本库（无 .git），建议归档时打包或入库（Q-12）</td></tr>
+    <tr><td class="center">T05</td><td>项目管理类材料</td><td>合同/协议、立项批复、需求确认单、验收申请、测试用例清单（逐条预期）、项目计划与里程碑记录</td><td class="center todo">待补充</td><td>现有资料仅含技术方案、测试脚本与结果 JSON、三份文档，管理类材料未在交付物中（Q-12）</td></tr>
+    <tr><td class="center">T06</td><td>培训与签字确认</td><td>用户培训记录、移交清单签收、验收组签字</td><td class="center todo">待补充</td><td>本报告已预留签字栏，待各方签署后归档</td></tr>
+  </tbody>
+</table>
+
+<h2 id="c4-3">（三）结果统计</h2>
+<table>
+  <caption>表 11 分项验收结果统计</caption>
+  <thead><tr><th style="width:14%">维度</th><th style="width:10%">验收项数</th><th style="width:10%">通过</th><th style="width:10%">不通过</th><th style="width:10%">待补充</th><th style="width:46%">不通过 / 待补充要点</th></tr></thead>
+  <tbody>
+    <tr><td>功能模块</td><td class="center">17</td><td class="center pass">12</td><td class="center fail">0</td><td class="center todo">5</td><td>平台联动真实外发、实时预览、录像回放与导出、图像增强引擎、智能识别引擎（F08、F10–F13）</td></tr>
+    <tr><td>接口与集成</td><td class="center">4</td><td class="center pass">2</td><td class="center fail">1</td><td class="center todo">1</td><td>限流/幂等未实现、联动推送未真实外发</td></tr>
+    <tr><td>数据与部署</td><td class="center">6</td><td class="center pass">4</td><td class="center fail">0</td><td class="center todo">2</td><td>备份恢复与容灾演练、性能与并发测试</td></tr>
+    <tr><td>安全与合规</td><td class="center">7</td><td class="center pass">5</td><td class="center fail">2</td><td class="center todo">0</td><td>TLS/HTTPS 未启用、演示账号与接入方密钥为公开弱口令</td></tr>
+    <tr><td>文档与交付</td><td class="center">6</td><td class="center pass">4</td><td class="center fail">0</td><td class="center todo">2</td><td>管理类材料缺失、培训与签字待完成</td></tr>
+    <tr><td><b>合计</b></td><td class="center"><b>40</b></td><td class="center pass"><b>27</b></td><td class="center fail"><b>3</b></td><td class="center todo"><b>10</b></td><td>通过率 27/40 = 67.5%（按项计）；接口用例通过率 118/118 = 100%</td></tr>
+  </tbody>
+</table>
+<p class="callout">说明：表 11 的通过率按验收项计数，不代表接口层面通过率。接口测试 118/118 全部通过，但限流、幂等两项需求要求未落地，按「项」判定为不通过；预览、回放、算法引擎等属需求文档中「能力提升方向」与实机能力，管理闭环已通过而在项级判为待补充，最终以验收组意见为准。</p>
+
+<h1 id="c5">五、交付成果与文档核对</h1>
+
+<h2 id="c5-1">（一）交付成果清单</h2>
+<table>
+  <caption>表 12 交付成果清单</caption>
+  <thead><tr><th style="width:5%">序号</th><th style="width:18%">交付项</th><th style="width:32%">内容 / 规格</th><th style="width:32%">位置</th><th style="width:13%">核对状态</th></tr></thead>
+  <tbody>
+    <tr><td class="center">1</td><td>后端源码</td><td>Spring Boot 3.2.5；25 个主程序 Java 文件（另有 1 个测试类）；15 个控制器、102 个接口；<span class="mono">common</span>/<span class="mono">security</span>/<span class="mono">service</span>/<span class="mono">controller</span> 四包</td><td><span class="mono">K:/WorkBuddyFiles/项目/video-platform/backend/</span></td><td class="center pass">已核对</td></tr>
+    <tr><td class="center">2</td><td>数据库脚本</td><td><span class="mono">schema.sql</span> 408 行，34 张表；<span class="mono">application.yml</span> 35 行</td><td><span class="mono">backend/src/main/resources/</span></td><td class="center pass">已核对（线上 34 表）</td></tr>
+    <tr><td class="center">3</td><td>前端源码与产物</td><td>Vue 3.5 + Vite 5；20 个 Vue 文件（18 视图 + App + Layout）；18 视图合计 3587 行；dist 24 个文件 2.9 MB</td><td><span class="mono">K:/WorkBuddyFiles/项目/video-platform/frontend/</span></td><td class="center pass">已核对</td></tr>
+    <tr><td class="center">4</td><td>服务器部署</td><td><span class="mono">video-platform.jar</span> 24,904,880 B（sha256 前缀 <span class="mono">2411861e…</span>）；dist index.html sha256 前缀 <span class="mono">5b3ee6aa…</span>；systemd 单元；Nginx 站点；.env（600）</td><td><span class="mono">/data/video-platform/</span>；<span class="mono">/etc/nginx/sites-available/video-platform</span></td><td class="center pass">已核对</td></tr>
+    <tr><td class="center">5</td><td>数据库实例</td><td>容器 <span class="mono">video-mysql</span>（mysql:8.0，host 3317），库 <span class="mono">video_platform</span>，34 张表及演示数据</td><td>服务器 127.0.0.1:3317</td><td class="center pass">已核对</td></tr>
+    <tr><td class="center">6</td><td>测试脚本与结果</td><td><span class="mono">vp_api_test.py</span> 19,084 B；结果 <span class="mono">vp_api_test_result.json</span> 18,848 B（total 118 / passed 118 / failed 0）</td><td>服务器 <span class="mono">/root/</span></td><td class="center pass">已核对</td></tr>
+    <tr><td class="center">7</td><td>测试报告</td><td>《图传平台-测试报告》V1.0，22,900 B；HTML 源 <span class="mono">test-report.html</span></td><td><span class="mono">docs/</span></td><td class="center pass">已核对（2 处需更正）</td></tr>
+    <tr><td class="center">8</td><td>操作说明与演示文档</td><td>《图传平台-操作说明与演示文档》V1.0，2,812,857 B，含 17 张页面截图；HTML 源 <span class="mono">operation-guide.html</span>；截图 <span class="mono">docs/shots/01..17</span></td><td><span class="mono">docs/</span></td><td class="center pass">已核对（入口描述需更新）</td></tr>
+    <tr><td class="center">9</td><td>系统架构与功能模块说明</td><td>V1.0，41,217 B；HTML 源 <span class="mono">architecture.html</span></td><td><span class="mono">docs/</span></td><td class="center pass">已核对</td></tr>
+    <tr><td class="center">10</td><td>本验收报告</td><td>V1.0，2026-12-30；HTML 源 <span class="mono">acceptance-report.html</span></td><td><span class="mono">docs/</span></td><td class="center pass">本次交付</td></tr>
+    <tr><td class="center">11</td><td>源码归档包 / 版本库</td><td>当前 <span class="mono">video-platform</span> 目录无 <span class="mono">.git</span>，未见归档压缩包</td><td>—</td><td class="center todo">待补充</td></tr>
+  </tbody>
+</table>
+
+<h2 id="c5-2">（二）文档核对</h2>
+<table>
+  <caption>表 13 文档内容与实测一致性核对</caption>
+  <thead><tr><th style="width:18%">文档</th><th style="width:22%">核对项</th><th style="width:22%">文档表述</th><th style="width:22%">实测 / 复核结果</th><th style="width:16%">核对结论</th></tr></thead>
+  <tbody>
+    <tr><td>测试报告</td><td>数据库表数量</td><td>表 1「35 张表」</td><td>schema.sql 34 个 CREATE TABLE；线上 34 张表</td><td class="center todo">不一致，需更正为 34</td></tr>
+    <tr><td>测试报告</td><td>演示数据记录数</td><td>link_push_log 24、api_call_log 35、ptz_command 17、sys_audit_log 160、sys_backup 6、stream_session 8</td><td>2026-12-30 实测 29、36、26、183、6、11</td><td class="center pass">可解释的时点漂移（测试后写入），建议文档加注「统计时点」</td></tr>
+    <tr><td>测试报告</td><td>页面与接口数量</td><td>118 项接口用例、17 屏页面、10 项交互</td><td>结果 JSON 118/118；docs/shots 17 张；控制器 102 个映射接口</td><td class="center pass">一致</td></tr>
+    <tr><td>测试报告</td><td>遗留事项（外网入口）</td><td>「8082 外网超时，需在云控制台放通 8082」</td><td>2026-12-30 已改由 9502 提供公网入口，返回 200；8082 仍未放通</td><td class="center todo">现状已变化，需更新</td></tr>
+    <tr><td>操作说明</td><td>访问地址</td><td>封面与第一章「http://180.130.109.231:8082/」；第八节说明 8082 外网超时</td><td>公网实际入口 http://180.130.109.231:9502/（200）；8082 仅内网</td><td class="center todo">需更新为 9502 公网入口</td></tr>
+    <tr><td>操作说明</td><td>页面与演示路径</td><td>17 屏逐页指引、13 步演示路径、开放接口示例</td><td>与 17 张截图、实际页面菜单一致</td><td class="center pass">一致</td></tr>
+    <tr><td>架构说明</td><td>接口数 / 表数 / 模块数</td><td>102 个接口、34 张表、23 个模块、15 个控制器</td><td>源码 grep 102 个映射注解、schema 34 表、控制器 15 个</td><td class="center pass">一致</td></tr>
+    <tr><td>架构说明</td><td>部署信息</td><td>Nginx 8082+9502、后端 18090、数据库 3317</td><td>2026-12-30 ss 实测监听一致</td><td class="center pass">一致</td></tr>
+  </tbody>
+</table>
+
+<h2 id="c5-3">（三）缺失材料</h2>
+<p>以下材料在现有项目资料中未见，按【待补充】处理，归档前应补齐：</p>
+<table>
+  <caption>表 14 缺失材料清单</caption>
+  <thead><tr><th style="width:6%">序号</th><th style="width:30%">材料名称</th><th style="width:40%">应包含内容</th><th style="width:24%">责任方</th></tr></thead>
+  <tbody>
+    <tr><td class="center">1</td><td>合同 / 技术协议 / 立项批复</td><td>合同编号、金额、工期、验收条款、双方单位名称与盖章</td><td>建设单位、承建单位</td></tr>
+    <tr><td class="center">2</td><td>需求确认单 / 需求评审记录</td><td>需求文档确认签字、需求变更记录（含具身训练平台拆分说明）</td><td>建设单位、承建单位</td></tr>
+    <tr><td class="center">3</td><td>验收申请与验收方案</td><td>承建单位提交的验收申请、验收组名单、验收计划</td><td>承建单位</td></tr>
+    <tr><td class="center">4</td><td>测试用例清单（逐条预期）</td><td>118 项用例的输入、预期输出与判定准则（现有为脚本 + 结果 JSON）</td><td>承建单位</td></tr>
+    <tr><td class="center">5</td><td>适用标准清单</td><td>等保、GB/T 28181、数据安全等适用标准与符合性说明</td><td>建设单位、承建单位</td></tr>
+    <tr><td class="center">6</td><td>培训与移交签收记录</td><td>管理员/运维培训记录、账号与文档移交清单签收</td><td>建设单位、承建单位</td></tr>
+  </tbody>
+</table>
+
+<h1 id="c6">六、问题清单与整改状态</h1>
+<table>
+  <caption>表 15 问题清单与整改状态</caption>
+  <thead><tr><th style="width:6%">编号</th><th style="width:10%">类别</th><th style="width:29%">问题描述与证据</th><th style="width:8%">影响</th><th style="width:13%">当前状态</th><th style="width:18%">整改建议</th><th style="width:16%">计划完成 / 责任方</th></tr></thead>
+  <tbody>
+    <tr><td class="center">Q-01</td><td>功能缺失</td><td>实时视频预览、录像回放为深色渐变占位画面；<span class="mono">/api/screen/stream/{id}</span> 无控制器实现，取流接口仅返回约定地址；录像无真实文件</td><td>高</td><td><span class="todo">待补充</span>（二期 / 需实流接入后复验）</td><td>接入流媒体服务（RTSP/GB28181 拉流与转发），实现 screen 控制器并复测预览、回放</td><td>【待补充】/ 承建单位</td></tr>
+    <tr><td class="center">Q-02</td><td>安全合规</td><td>传输加密未启用：Nginx 站点无 ssl 配置，仅 HTTP 8082/9502；<span class="mono">crypto.tls_enabled=true</span> 仅为 sys_config 展示值</td><td>高</td><td><span class="fail">不通过</span>（待整改）</td><td>申请证书并启用 HTTPS（443/自定义端口），或由建设单位书面确认该项调整至二期并纳入风险登记</td><td>【待补充】/ 承建单位 + 运维</td></tr>
+    <tr><td class="center">Q-03</td><td>接口能力</td><td>开放接口限流与幂等未实现：rate_limit 仅存字段，无计数拦截与幂等键去重</td><td>中</td><td><span class="fail">不通过</span>（待整改）</td><td>增加基于 api_client 的令牌桶/计数限流（超限返回 429）与请求幂等键校验</td><td>【待补充】/ 承建单位</td></tr>
+    <tr><td class="center">Q-04</td><td>功能缺失</td><td>平台联动「测试」与告警推送仅写入 link_push_log，未真实向第三方地址外发，无失败重试</td><td>中</td><td><span class="todo">待补充</span></td><td>实现真实 HTTP/WEBHOOK 回调与超时重试，或以可访问的测试回调地址联调后补验</td><td>【待补充】/ 承建单位</td></tr>
+    <tr><td class="center">Q-05</td><td>功能缺失</td><td>图像增强仅管理算法清单/配置，智能告警仅管理规则/事件，未接入真实图像处理与目标识别推理引擎；模型与阈值仅为字段</td><td>中</td><td><span class="todo">待补充</span></td><td>明确一期交付口径（管理平台）与二期算法引擎边界，并在验收纪要中书面确认</td><td>【待补充】/ 建设单位确认</td></tr>
+    <tr><td class="center">Q-06</td><td>功能缺失</td><td>录像/数据导出仅生成 PENDING 审批单，无审批通过后的实际文件导出；配置备份仅登记，无恢复功能</td><td>中</td><td><span class="todo">待补充</span></td><td>补充导出文件生成与下载链路、备份恢复接口，并做一次恢复演练</td><td>【待补充】/ 承建单位</td></tr>
+    <tr><td class="center">Q-07</td><td>功能说明</td><td>系统运维「重启服务」为登记动作（写服务状态/审计），不真实重启进程；演示数据重启后由 SeedService 保持幂等</td><td>低</td><td><span class="todo">待补充</span>（口径确认）</td><td>在操作文档中标注为「演示登记」，或接入 systemd/docker 真实重启动作</td><td>【待补充】/ 承建单位</td></tr>
+    <tr><td class="center">Q-08</td><td>安全合规</td><td>演示账号口令（admin/Admin@123456 等 4 个）与开放接口演示凭证（ak_demo_platform_01 / sk_demo_secret_platform_01 等 3 组）为公开弱口令，写入操作文档</td><td>高</td><td><span class="fail">不通过</span>（上线前整改）</td><td>正式启用前修改全部账号口令为强口令、轮换接入方密钥，并移除文档中的明文口令/密钥</td><td>【待补充】/ 运维 + 建设单位</td></tr>
+    <tr><td class="center">Q-09</td><td>文档质量</td><td>测试报告 表 1 写「35 张表」，实际 schema.sql 与线上均为 34 张</td><td>低</td><td><span class="todo">待补充</span>（待更正）</td><td>修订测试报告为 34 张表并重新导出 DOCX</td><td>【待补充】/ 承建单位</td></tr>
+    <tr><td class="center">Q-10</td><td>文档质量</td><td>操作说明与测试报告仍以 8082 为访问入口并称「外网超时」，公网入口 2026-12-30 已改为 9502</td><td>低</td><td><span class="todo">待补充</span>（待更新）</td><td>将文档访问入口统一更新为 http://180.130.109.231:9502/，并说明 8082 为内网入口</td><td>【待补充】/ 承建单位</td></tr>
+    <tr><td class="center">Q-11</td><td>测试覆盖</td><td>无性能/并发测试、无安全渗透或漏洞扫描记录</td><td>中</td><td><span class="todo">待补充</span></td><td>补充压测（并发预览路数、接口响应时间）与基础安全扫描报告</td><td>【待补充】/ 承建单位</td></tr>
+    <tr><td class="center">Q-12</td><td>交付管理</td><td>源码目录无 Git 版本库、无归档包；合同/立项/需求确认/验收申请等管理材料缺失</td><td>中</td><td><span class="todo">待补充</span></td><td>打包源码归档（含依赖锁定文件）并补齐管理材料</td><td>【待补充】/ 承建单位</td></tr>
+    <tr><td class="center">Q-13</td><td>运维事项</td><td>同机运行多个项目（80 被 dept-score 占用，8082/9502 为图传平台，8083 为具身平台等），ufw 规则 43 行含多项目放行；存在资源与安全面交叉</td><td>中</td><td><span class="todo">待补充</span>（建议收敛）</td><td>建议按项目做端口清单与访问来源白名单，公网入口统一收敛至需对外项目</td><td>【待补充】/ 运维</td></tr>
+  </tbody>
+</table>
+<p class="tip">状态说明：不通过项 3 项（Q-02、Q-03、Q-08）为整改类，关闭需修改后复验；待补充项 10 项为补充类，需补材料、补验证或由建设单位书面确认口径。计划完成时间与责任人当前资料未提供，均以【待补充】占位，验收会议现场填写。</p>
+
+<h1 id="c7">七、验收结论与签字确认栏</h1>
+
+<h2 id="c7-1">（一）验收结论</h2>
+<p>根据需求文档第一篇对 15 个功能模块、4 类开放接口的建设要求，结合《图传平台-测试报告》（118 项接口用例全部通过、17 屏页面渲染通过、10 项核心交互通过）与 2026-12-30 现场复核（服务 active、公网 9502 返回 200、健康检查 db=UP、数据库 34 表与演示数据完整、开放接口实测返回 24 台设备），本次验收 40 个分项结果为：通过 27 项、不通过 3 项、待补充 10 项。</p>
+<p>已交付范围内，平台的管理功能、接口正确性、数据一致性、部署可用性与文档齐备性满足一期验收要求，核心业务闭环可完整演示并落库；同时存在 3 项不通过：传输加密 TLS 未启用（Q-02）、开放接口限流与幂等未实现（Q-03）、演示账号与接入方密钥为公开弱口令（Q-08），以及 10 项待补充：真实流媒体与算法引擎未接入（Q-01、Q-04、Q-05）、导出与备份恢复不完整（Q-06）、性能测试与安全扫描缺失（Q-11）、管理类材料缺失（Q-12）等。</p>
+<table>
+  <caption>表 16 验收结论意见</caption>
+  <thead><tr><th style="width:20%">结论项</th><th style="width:80%">意见</th></tr></thead>
+  <tbody>
+    <tr><td>验收组建议结论</td><td><b>有条件通过</b>：功能主体通过，待 Q-02、Q-03、Q-08 三项整改闭环、Q-01/Q-04/Q-05/Q-06 明确一期与二期边界并书面确认、其余待补充材料补齐后转正式通过。</td></tr>
+    <tr><td>结论生效条件</td><td>验收组全体成员签字确认，并附整改闭环材料与复验记录；本报告为材料审查与现场复核形成的预验收意见，正式结论以签字的验收结论页为准。</td></tr>
+    <tr><td>验收组最终意见</td><td>【待补充】（由验收组会议现场填写，可选：通过 / 有条件通过 / 不通过）</td></tr>
+  </tbody>
+</table>
+
+<h2 id="c7-2">（二）签字确认栏</h2>
+<p>本报告经以下各方签字确认后归档。签字即表示对上述验收范围、依据、分项结果与结论意见的确认。</p>
+<table class="sign">
+  <caption>表 17 验收签字确认栏</caption>
+  <thead><tr><th style="width:16%">单位 / 角色</th><th style="width:22%">姓名</th><th style="width:22%">职务</th><th style="width:20%">签字</th><th style="width:20%">日期</th></tr></thead>
+  <tbody>
+    <tr><td>建设单位（盖章）</td><td class="sign-blank">【待补充】</td><td class="sign-blank">【待补充】</td><td class="sign-blank">　</td><td class="sign-blank">　年　月　日</td></tr>
+    <tr><td>承建单位（盖章）</td><td class="sign-blank">【待补充】</td><td class="sign-blank">【待补充】</td><td class="sign-blank">　</td><td class="sign-blank">　年　月　日</td></tr>
+    <tr><td>监理单位（如适用）</td><td class="sign-blank">【待补充】</td><td class="sign-blank">【待补充】</td><td class="sign-blank">　</td><td class="sign-blank">　年　月　日</td></tr>
+    <tr><td>验收组组长</td><td class="sign-blank">【待补充】</td><td class="sign-blank">【待补充】</td><td class="sign-blank">　</td><td class="sign-blank">　年　月　日</td></tr>
+    <tr><td>验收组成员</td><td class="sign-blank">【待补充】</td><td class="sign-blank">【待补充】</td><td class="sign-blank">　</td><td class="sign-blank">　年　月　日</td></tr>
+    <tr><td>验收组成员</td><td class="sign-blank">【待补充】</td><td class="sign-blank">【待补充】</td><td class="sign-blank">　</td><td class="sign-blank">　年　月　日</td></tr>
+    <tr><td>用户代表 / 使用部门</td><td class="sign-blank">【待补充】</td><td class="sign-blank">【待补充】</td><td class="sign-blank">　</td><td class="sign-blank">　年　月　日</td></tr>
+  </tbody>
+</table>
+<table class="sign">
+  <caption>表 18 整改确认（整改闭环后填写）</caption>
+  <thead><tr><th style="width:10%">问题编号</th><th style="width:26%">整改内容摘要</th><th style="width:20%">复验结论</th><th style="width:22%">复验人 / 日期</th><th style="width:22%">建设单位确认</th></tr></thead>
+  <tbody>
+    <tr><td class="center">Q-02</td><td class="sign-blank">【待补充】</td><td class="sign-blank">【待补充】</td><td class="sign-blank">　</td><td class="sign-blank">　</td></tr>
+    <tr><td class="center">Q-03</td><td class="sign-blank">【待补充】</td><td class="sign-blank">【待补充】</td><td class="sign-blank">　</td><td class="sign-blank">　</td></tr>
+    <tr><td class="center">Q-08</td><td class="sign-blank">【待补充】</td><td class="sign-blank">【待补充】</td><td class="sign-blank">　</td><td class="sign-blank">　</td></tr>
+    <tr><td class="center">Q-01</td><td class="sign-blank">【待补充】</td><td class="sign-blank">【待补充】</td><td class="sign-blank">　</td><td class="sign-blank">　</td></tr>
+    <tr><td class="center">Q-04</td><td class="sign-blank">【待补充】</td><td class="sign-blank">【待补充】</td><td class="sign-blank">　</td><td class="sign-blank">　</td></tr>
+    <tr><td class="center">Q-05</td><td class="sign-blank">【待补充】</td><td class="sign-blank">【待补充】</td><td class="sign-blank">　</td><td class="sign-blank">　</td></tr>
+    <tr><td class="center">Q-06</td><td class="sign-blank">【待补充】</td><td class="sign-blank">【待补充】</td><td class="sign-blank">　</td><td class="sign-blank">　</td></tr>
+  </tbody>
+</table>
+
+<p class="callout">编制说明：本报告全部数据来自需求文档、三份交付文档、服务器测试结果文件及 2026-12-30 只读复核（服务状态、端口、ufw、健康检查、开放接口、数据库 34 表与记录数），未做任何推算或虚构；无法从现有资料确认的信息（单位名称、合同编号、日期、责任人、适用标准等）一律以【待补充】占位。文档中涉及演示账号口令与开放接口演示凭证的表述，仅用于说明整改必要性，正式归档版本如对外流转，建议按信息安全要求对相关凭证做脱敏或在整改后删除。</p>
+
+</section>
+</body>
+</html>

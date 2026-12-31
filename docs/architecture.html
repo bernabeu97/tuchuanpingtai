@@ -1,0 +1,622 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="docx-page-size" content="A4" />
+<title>图传数据处理及软件管理平台 系统架构与功能模块说明</title>
+<style>
+:root {
+  --fs-h1: 18pt;
+  --fs-h2: 14pt;
+  --fs-h3: 12.5pt;
+  --fs-h4: 12pt;
+  --fs-body: 12pt;
+  --fs-small: 10pt;
+  --ff-heading: "Microsoft YaHei", "微软雅黑", "SimHei", sans-serif;
+  --ff-body: "SimSun", "宋体", serif;
+  --ff-mono: "Consolas", "Courier New", monospace;
+  --lh-body: 1.6;
+  --lh-heading: 1.3;
+  --fw-bold: 700;
+  --fw-normal: 400;
+  --color-primary: #1d4ed8;
+  --color-text: #1f2937;
+  --color-muted: #6b7280;
+  --color-border: #d9e2ec;
+  --color-bg: #f5f7fb;
+  --color-highlight: #059669;
+  --color-danger: #dc2626;
+  --color-callout-bg: #eef4ff;
+  --fs-cover-title: 30pt;
+  --spacing-paragraph: 0.7em;
+  --spacing-section: 2em;
+  --spacing-block: 1em;
+  --margin-page: 2.2cm;
+}
+@page {
+  margin: 2.2cm 2.2cm 2.2cm 2.2cm;
+  @bottom-center { content: "第 " counter(page) " 页 / 共 " counter(pages) " 页"; font-size: 9pt; color: #6b7280; }
+}
+@page cover {
+  margin: 2.2cm 2.2cm 2.2cm 2.2cm;
+  @bottom-center { content: none; }
+}
+section[role="cover"] { page: cover; }
+body { font-family: var(--ff-body); font-size: var(--fs-body); color: var(--color-text); line-height: var(--lh-body); }
+p { font-family: var(--ff-body); font-size: var(--fs-body); text-indent: 2em; margin: 0 0 var(--spacing-paragraph) 0; text-align: left; line-height: var(--lh-body); }
+h1 { font-family: var(--ff-heading); font-size: var(--fs-h1); font-weight: var(--fw-bold); color: var(--color-primary); margin: 1.2em 0 0.6em 0; line-height: var(--lh-heading); }
+h2 { font-family: var(--ff-heading); font-size: var(--fs-h2); font-weight: var(--fw-bold); color: var(--color-text); margin: 1em 0 0.5em 0; line-height: var(--lh-heading); }
+h3 { font-family: var(--ff-heading); font-size: var(--fs-h3); font-weight: var(--fw-bold); color: var(--color-text); margin: 0.8em 0 0.4em 0; line-height: var(--lh-heading); }
+ul, ol { margin: 0 0 var(--spacing-paragraph) 0; }
+li { font-family: var(--ff-body); font-size: var(--fs-body); line-height: var(--lh-body); margin-bottom: 0.2em; }
+table { border-collapse: collapse; width: 100%; margin: 0.6em 0 0.9em 0; font-size: var(--fs-small); }
+th { background: #eef4ff; color: #1e3a8a; font-family: var(--ff-heading); font-weight: var(--fw-bold); border: 1px solid var(--color-border); padding: 5px 7px; text-align: left; font-size: var(--fs-small); }
+td { border: 1px solid var(--color-border); padding: 5px 7px; font-family: var(--ff-body); font-size: var(--fs-small); vertical-align: top; }
+caption { caption-side: top; text-align: left; font-family: var(--ff-heading); font-size: var(--fs-small); font-weight: var(--fw-bold); color: var(--color-muted); padding-bottom: 4px; }
+.cover-title { font-family: var(--ff-heading); font-size: var(--fs-cover-title); font-weight: var(--fw-bold); color: var(--color-primary); text-align: center; text-indent: 0; margin: 5cm 0 0.4em 0; line-height: 1.35; }
+.cover-sub { font-family: var(--ff-heading); font-size: 15pt; color: var(--color-text); text-align: center; text-indent: 0; margin: 0 0 2.2em 0; }
+.cover-meta { font-family: var(--ff-body); font-size: 12pt; color: var(--color-muted); text-align: center; text-indent: 0; margin: 0.3em 0; }
+.cover-kv { width: 62%; margin: 1.6em auto 0 auto; }
+.cover-kv td { border: none; padding: 3px 8px; font-size: 11pt; }
+.cover-kv td:first-child { color: var(--color-muted); width: 34%; text-align: right; }
+.cover-kv td:last-child { color: var(--color-text); font-weight: var(--fw-bold); }
+.toc-title { font-family: var(--ff-heading); font-size: var(--fs-h1); font-weight: var(--fw-bold); color: var(--color-primary); text-indent: 0; margin: 0 0 1em 0; }
+.toc-list, .toc-list ol, .toc-list ul { list-style: none; }
+.toc-list li { font-family: var(--ff-heading); font-size: 12pt; line-height: 1.9; }
+.toc-list ol li { font-size: 11pt; padding-left: 1.6em; }
+.fig { text-align: center; text-indent: 0; margin: 0.6em 0 0.2em 0; }
+.figcap { text-align: center; text-indent: 0; font-size: var(--fs-small); color: var(--color-muted); margin: 0 0 1em 0; }
+.callout { border-left: 3px solid var(--color-primary); background: var(--color-callout-bg); padding: 8px 10px; text-indent: 0; }
+.mono { font-family: var(--ff-mono); font-size: 10pt; }
+.tip { font-size: var(--fs-small); color: var(--color-muted); text-indent: 0; margin-top: -0.2em; }
+.mt td:first-child { width: 15%; background: #f8fafc; color: #1e3a8a; font-family: var(--ff-heading); font-weight: var(--fw-bold); }
+</style>
+</head>
+<body>
+
+<section role="cover">
+  <p class="cover-title">图传数据处理及软件管理平台<br/>系统架构与功能模块说明</p>
+  <p class="cover-sub">总体定位 · 四层架构 · 23 个模块职责与协作关系</p>
+  <p class="cover-meta">版本 V1.0 · 2026-12-30</p>
+  <table class="cover-kv">
+    <tr><td>文档用途</td><td>项目架构说明、开发交接与运维参考</td></tr>
+    <tr><td>适用对象</td><td>研发人员、系统管理员、运维与安全审计人员</td></tr>
+    <tr><td>技术栈</td><td>Spring Boot 3.2.5 + MySQL 8 + Vue 3.5 + Element Plus 2.8 + Nginx</td></tr>
+    <tr><td>代码规模</td><td>后端 15 个控制器 / 102 个接口 / 34 张表；前端 18 个视图 / 3587 行</td></tr>
+    <tr><td>说明依据</td><td>基于 video-platform 仓库当前代码与目录结构实测整理</td></tr>
+  </table>
+</section>
+
+<section role="cover">
+<nav class="doc-toc" aria-label="文档目录">
+  <p class="toc-title">目录</p>
+  <ol class="toc-list">
+    <li><a href="#c1">一、项目总体说明</a>
+      <ol>
+        <li><a href="#c1-1">（一）项目定位</a></li>
+        <li><a href="#c1-2">（二）解决的核心问题</a></li>
+        <li><a href="#c1-3">（三）主要业务场景</a></li>
+        <li><a href="#c1-4">（四）核心能力总览</a></li>
+      </ol>
+    </li>
+    <li><a href="#c2">二、技术架构与模块划分</a>
+      <ol>
+        <li><a href="#c2-1">（一）技术栈与运行拓扑</a></li>
+        <li><a href="#c2-2">（二）四层架构划分</a></li>
+        <li><a href="#c2-3">（三）23 个模块总清单</a></li>
+      </ol>
+    </li>
+    <li><a href="#c3">三、前端展示层模块（M1–M5）</a></li>
+    <li><a href="#c4">四、后端接口层模块（M6–M23）</a>
+      <ol>
+        <li><a href="#c4-1">（一）基础支撑（M6–M11）</a></li>
+        <li><a href="#c4-2">（二）认证与工作台（M12–M13）</a></li>
+        <li><a href="#c4-3">（三）设备与链路（M14–M15）</a></li>
+        <li><a href="#c4-4">（四）录像、增强与告警（M16–M18）</a></li>
+        <li><a href="#c4-5">（五）联动、数据与运维（M19–M22）</a></li>
+        <li><a href="#c4-6">（六）权限、安全与开放接口（M23）</a></li>
+      </ol>
+    </li>
+    <li><a href="#c5">五、数据层与部署运行层</a></li>
+    <li><a href="#c6">六、模块协作关系总结</a>
+      <ol>
+        <li><a href="#c6-1">（一）三条业务协作主线</a></li>
+        <li><a href="#c6-2">（二）边界事实与约束</a></li>
+        <li><a href="#c6-3">（三）协作关系矩阵</a></li>
+      </ol>
+    </li>
+    <li><a href="#c7">七、目录结构速查</a></li>
+  </ol>
+</nav>
+</section>
+
+<section role="body" data-page-restart="1">
+
+<h1 id="c1">一、项目总体说明</h1>
+
+<h2 id="c1-1">（一）项目定位</h2>
+<p>本平台是「图传数据处理及软件管理平台」，围绕视频图像传输链路的「接入—传输—保障—控制—存储—处理—告警—数据治理—系统管理」全链路，构建一套面向业务管理与运维人员的 B/S 端管理系统。其定位可以概括为三点：</p>
+<ul>
+  <li><b>统一纳管的业务管理台</b>：将分散在各厂商、各协议（RTSP、GB/T 28181、ONVIF、甲方指定协议）下的视频点位收拢到同一套台账与流程中统一管理。</li>
+  <li><b>数据与流程驱动的管理系统</b>：平台不承担视频流的实解码与转码，所有页面展示的状态、指标、告警、日志均为数据库中的真实业务数据；实时预览与录像回放为深色渐变占位画面，强调业务闭环与流程可追溯。</li>
+  <li><b>安全合规优先的证据链平台</b>：原始视频证据只读留存，图像增强仅作用于展示与分析副本，敏感数据导出必须走审批，关键操作全程写入审计日志。</li>
+</ul>
+
+<h2 id="c1-2">（二）解决的核心问题</h2>
+<table>
+  <caption>表 1 平台解决的五类核心问题</caption>
+  <thead><tr><th style="width:18%">问题域</th><th style="width:36%">现状痛点</th><th style="width:46%">平台解决方式</th></tr></thead>
+  <tbody>
+    <tr><td>多协议接入分散</td><td>不同厂商设备协议各异，台账分散在表格与各子系统内，状态不透明</td><td>统一设备台账（device / device_group），协议字段枚举化，列表页汇总总数、在线、离线、告警与协议分布</td></tr>
+    <tr><td>链路质量不可见</td><td>丢包、时延、断链无法量化，弱链路点位发现滞后</td><td>link_quality 周期采样 + 链路质量评分（≥90 优 / ≥75 良 / ≥60 中 / 其他差）、重连计数、边缘缓存与断点续传记录</td></tr>
+    <tr><td>告警处置不闭环</td><td>告警只推送不落账，处置责任人与结果无法追溯</td><td>alert_event 状态机（PENDING→HANDLING/HANDLED/CLOSED）+ alert_dispose_log 处置流水 + 推送至联动平台并记录 link_push_log</td></tr>
+    <tr><td>原始证据被篡改风险</td><td>增强处理直接覆盖原视频，导出无审批无留痕</td><td>增强算法强制 apply_scope='DISPLAY_COPY'；导出统一走 sys_export_approval 审批；导出与审批动作写审计日志</td></tr>
+    <tr><td>权限与运维缺审计</td><td>账号共用、菜单无隔离，运维操作无记录</td><td>组织—角色—菜单—数据权限四表模型 + Token 会话 + 登录失败锁定 + sys_audit_log 统一审计（默认保留 180 天）</td></tr>
+  </tbody>
+</table>
+
+<h2 id="c1-3">（三）主要业务场景</h2>
+<p>平台面向六类典型业务场景，覆盖从日常值班到专项取证的完整工作流：</p>
+<ul>
+  <li><b>设备接入与台账管理</b>：新增/编辑/删除点位，按协议与分组归类，对设备发起连通性测试、远程重启与心跳检测。</li>
+  <li><b>实时预览与抓拍取证</b>：1/4/9/16 分屏预览，主/子码流自适应切换，一键抓拍生成 ORIGINAL 原始取证图片并写入 snapshot。</li>
+  <li><b>云台远程控制</b>：对球机下发方向、变焦、聚焦指令与预置位调用，指令全部落库 ptz_command 便于回溯。</li>
+  <li><b>告警确认与处置闭环</b>：值班人员确认、处置、关闭告警，填写处置说明，必要时推送到第三方联动平台。</li>
+  <li><b>录像检索、回放与导出审批</b>：按点位/时间/类型检索录像，回放定位，导出需提交审批并由安全审计员审核。</li>
+  <li><b>数据归档、备份与开放对接</b>：事件归档打标签、配置/数据备份，向第三方平台开放设备、告警、取流与用户组织接口。</li>
+</ul>
+
+<h2 id="c1-4">（四）核心能力总览</h2>
+<table>
+  <caption>表 2 核心能力与承载模块对照</caption>
+  <thead><tr><th style="width:20%">能力域</th><th style="width:46%">能力要点</th><th style="width:34%">承载模块</th></tr></thead>
+  <tbody>
+    <tr><td>统一视频接入</td><td>多协议设备台账、分组、状态统计、连通性测试、心跳与重启</td><td>M14 设备接入 / M1–M5 前端展示</td></tr>
+    <tr><td>可靠传输与链路保障</td><td>码流策略、自适应码率、24 点质量趋势、重连、边缘缓存与断点续传</td><td>M15 链路保障 / M14 设备接入</td></tr>
+    <tr><td>云台与预置位控制</td><td>九宫格方向、变焦聚焦、预置位调用、指令留痕</td><td>M14 设备接入（DeviceController）</td></tr>
+    <tr><td>录像与回放管理</td><td>录像计划 CRUD、录像检索分页、倍速/时间轴定位、导出发起</td><td>M16 录像管理</td></tr>
+    <tr><td>图像增强（展示副本）</td><td>9 类算法启停、算法配置管理、原始视频保全原则</td><td>M17 图像增强</td></tr>
+    <tr><td>智能告警闭环</td><td>告警规则、事件多条件筛选、处置状态机、推送与处置流水</td><td>M18 智能告警 / M19 平台联动</td></tr>
+    <tr><td>数据治理与安全合规</td><td>数据标签、事件归档、备份、导出审批、审计日志、登录策略</td><td>M20 数据管理 / M21 系统运维 / M23 权限安全</td></tr>
+    <tr><td>开放接口服务</td><td>接入方密钥管理、取流/告警/设备/用户四类开放接口、调用日志</td><td>M23 开放接口（OpenApiController）</td></tr>
+  </tbody>
+</table>
+
+<h1 id="c2">二、技术架构与模块划分</h1>
+
+<h2 id="c2-1">（一）技术栈与运行拓扑</h2>
+<p>平台采用前后端分离的经典三层结构，部署为一个 Spring Boot 单体应用加一套静态前端资源，由 Nginx 统一对外提供入口并反向代理后端接口，数据库独立运行。</p>
+<table>
+  <caption>表 3 技术栈与部署组件</caption>
+  <thead><tr><th style="width:18%">层次</th><th style="width:30%">技术选型</th><th style="width:52%">说明</th></tr></thead>
+  <tbody>
+    <tr><td>前端</td><td>Vue 3.5.13 / Vite 5.4.11 / vue-router 4.4.5 / Element Plus 2.8.8 / ECharts 5.5.1 / axios 1.7.7</td><td>Hash 路由（createWebHashHistory），路由守卫校验 localStorage 中的 vp_token，未登录跳登录页；开发态 /api 代理到 127.0.0.1:18090</td></tr>
+    <tr><td>后端</td><td>Spring Boot 3.2.5（web / jdbc / validation）+ spring-security-crypto（BCrypt）</td><td>无 MyBatis 等 ORM，全部数据访问由 common/Db.java 以 JdbcTemplate 封装；服务监听 127.0.0.1:18090</td></tr>
+    <tr><td>数据库</td><td>MySQL 8（Docker 容器 video-mysql，宿主 127.0.0.1:3317）</td><td>库名 video_platform，账号 video/video；schema.sql 建表 34 张，sql.init.mode=always 启动时幂等执行</td></tr>
+    <tr><td>网关/静态托管</td><td>Nginx（宿主机）</td><td>对外监听 8082 与 9502，root 指向 /data/video-platform/frontend/dist，/api/ 反代到 127.0.0.1:18090</td></tr>
+    <tr><td>进程托管</td><td>systemd 服务 video-platform.service</td><td>托管后端 Java 进程，日志写入 /data/video-platform/logs/app.log</td></tr>
+    <tr><td>防火墙</td><td>ufw + 云安全组</td><td>ufw 默认拒绝入站，仅放行 22/8082/9502 等必要端口；云安全组同步放通 9502</td></tr>
+  </tbody>
+</table>
+
+<h2 id="c2-2">（二）四层架构划分</h2>
+<p>按「请求从浏览器到数据库」的流向，项目代码可清晰地分为四层、23 个模块与两类运行支撑：</p>
+<table>
+  <caption>表 4 四层架构总览</caption>
+  <thead><tr><th style="width:16%">层次</th><th style="width:10%">模块编号</th><th style="width:26%">职责</th><th style="width:48%">关键目录 / 文件</th></tr></thead>
+  <tbody>
+    <tr><td>前端展示层</td><td>M1–M5（5 个）</td><td>页面渲染、路由与登录守卫、菜单权限过滤、请求封装与统一错误提示</td><td>frontend/src：main.js、App.vue、router.js、api.js、styles.css、layout/Layout.vue、views/*.vue</td></tr>
+    <tr><td>后端接口层</td><td>M6–M23（18 个）</td><td>启动配置、统一响应与异常、数据访问、认证鉴权、审计、种子数据、15 个业务控制器</td><td>backend/src/main/java/com/videoiot：VideoPlatformApplication、common/*、security/*、service/*、controller/*、resources/application.yml、schema.sql</td></tr>
+    <tr><td>数据层</td><td>—</td><td>34 张业务表的 DDL 与初始化种子数据，承载全部业务状态</td><td>resources/schema.sql；SeedService 幂等灌数（sys_user 有数据即跳过）</td></tr>
+    <tr><td>运行部署层</td><td>—</td><td>Nginx 反代与静态托管、systemd 进程托管、ufw/安全组、日志与备份</td><td>/etc/nginx/sites-available/video-platform；video-platform.service；/data/video-platform</td></tr>
+  </tbody>
+</table>
+
+<h2 id="c2-3">（三）23 个模块总清单</h2>
+<table>
+  <caption>表 5 模块编号与文件对应总表</caption>
+  <thead><tr><th style="width:8%">编号</th><th style="width:22%">模块名称</th><th style="width:44%">关键文件</th><th style="width:26%">一句话职责</th></tr></thead>
+  <tbody>
+    <tr><td>M1</td><td>应用入口与路由守卫</td><td>frontend/src/main.js、App.vue、router.js</td><td>挂载应用、注册插件、定义 20 条路由与登录守卫</td></tr>
+    <tr><td>M2</td><td>全局样式体系</td><td>frontend/src/styles.css</td><td>统一视觉变量（--navy/--primary/--canvas）与卡片、表格、标签样式</td></tr>
+    <tr><td>M3</td><td>布局框架与菜单权限</td><td>frontend/src/layout/Layout.vue</td><td>侧栏导航、顶部状态栏、按角色 menus 过滤 17 个菜单项</td></tr>
+    <tr><td>M4</td><td>请求封装与功能视图</td><td>frontend/src/api.js、views/*.vue（18 个）</td><td>axios 实例、统一解包 {code,msg,data}、401 跳登录；18 个页面视图</td></tr>
+    <tr><td>M5</td><td>登录页与认证交互</td><td>frontend/src/views/Login.vue</td><td>账号/密码/验证码表单，登录成功后写入 token 与用户信息</td></tr>
+    <tr><td>M6</td><td>启动入口与配置</td><td>VideoPlatformApplication.java、application.yml</td><td>启动 Spring 容器、绑定端口与数据源、初始化 SQL</td></tr>
+    <tr><td>M7</td><td>统一响应与全局异常</td><td>common/ApiResponse.java、BizException.java、GlobalExceptionHandler.java</td><td>统一 JSON 包装，业务异常转 400/401/403，未捕获异常转 500</td></tr>
+    <tr><td>M8</td><td>数据访问组件</td><td>common/Db.java</td><td>封装 query/one/count/update/insert/insertNoKey，取自增主键</td></tr>
+    <tr><td>M9</td><td>认证鉴权链</td><td>security/AuthFilter.java、TokenStore.java、AuthContext.java</td><td>拦截 /api/** 校验 Bearer 令牌，维护内存会话与线程级当前用户</td></tr>
+    <tr><td>M10</td><td>审计服务</td><td>service/AuditService.java</td><td>统一写入 sys_audit_log，字段自动截断，支持指定操作人</td></tr>
+    <tr><td>M11</td><td>种子数据服务</td><td>service/SeedService.java</td><td>启动时幂等灌入 5 组织/4 角色/5 用户/24 设备/56 告警等演示数据</td></tr>
+    <tr><td>M12</td><td>认证与登录控制器</td><td>controller/AuthController.java、HealthController.java</td><td>验证码、登录、登出、当前用户、资料与改密；健康检查</td></tr>
+    <tr><td>M13</td><td>工作台控制器</td><td>controller/DashboardController.java</td><td>工作台 7 个只读统计接口（概览/设备状态/告警趋势/带宽等）</td></tr>
+    <tr><td>M14</td><td>设备接入与远程控制</td><td>controller/DeviceController.java</td><td>设备与分组 CRUD、云台、预置位、取流会话、抓拍、重启、心跳</td></tr>
+    <tr><td>M15</td><td>链路保障控制器</td><td>controller/LinkController.java</td><td>链路概览、单点位质量详情、重连、质量分布与趋势统计</td></tr>
+    <tr><td>M16</td><td>录像管理控制器</td><td>controller/RecordController.java</td><td>录像计划 CRUD、录像检索分页、录像导出发起审批</td></tr>
+    <tr><td>M17</td><td>图像增强控制器</td><td>controller/EnhanceController.java</td><td>算法清单与启停、算法配置增改删、原始视频保全原则声明</td></tr>
+    <tr><td>M18</td><td>智能告警控制器</td><td>controller/AlertController.java</td><td>告警规则 CRUD、事件分页筛选、处置状态流转、推送、统计</td></tr>
+    <tr><td>M19</td><td>平台联动控制器</td><td>controller/LinkageController.java</td><td>联动平台 CRUD、连通测试、启停切换与推送记录</td></tr>
+    <tr><td>M20</td><td>数据管理控制器</td><td>controller/DataController.java</td><td>数据概览、标签增删、事件归档、备份登记、数据导出审批</td></tr>
+    <tr><td>M21</td><td>系统运维控制器</td><td>controller/OpsController.java</td><td>运行概览、审计日志分页、系统参数 upsert、服务重启登记</td></tr>
+    <tr><td>M22</td><td>扩展能力控制器</td><td>controller/ExtendController.java</td><td>扩展概览、分组、存储节点增改、扩展模板配置</td></tr>
+    <tr><td>M23</td><td>用户权限、安全机制与开放接口</td><td>controller/UserController.java、SecurityController.java、OpenApiController.java</td><td>组织/角色/菜单/用户管理、安全策略与导出审批、四类开放接口与接入方管理</td></tr>
+  </tbody>
+</table>
+
+<h1 id="c3">三、前端展示层模块（M1–M5）</h1>
+
+<h3>M1 应用入口与路由守卫</h3>
+<table class="mt">
+  <tbody>
+    <tr><td>模块职责</td><td>创建 Vue 应用实例并挂载，注册 Element Plus（中文语言包、全部图标）与路由；定义全部页面路由及未登录拦截。</td></tr>
+    <tr><td>关键文件</td><td><span class="mono">frontend/src/main.js</span>、<span class="mono">App.vue</span>、<span class="mono">router.js</span></td></tr>
+    <tr><td>输入</td><td>浏览器访问的 hash 路径、localStorage 中的 <span class="mono">vp_token</span>。</td></tr>
+    <tr><td>输出</td><td>渲染对应视图组件；未登录访问受保护路由时重定向到 <span class="mono">/login</span>；未知路径兜底到 <span class="mono">/dashboard</span>。</td></tr>
+    <tr><td>依赖关系</td><td>依赖 M2 全局样式、M3 布局组件、M4 全部视图组件；被浏览器入口 index.html 加载。</td></tr>
+    <tr><td>整体作用</td><td>是所有页面访问的唯一入口与第一道门禁，决定「能否进入系统、进入哪个页面」。</td></tr>
+  </tbody>
+</table>
+
+<h3>M2 全局样式体系</h3>
+<table class="mt">
+  <tbody>
+    <tr><td>模块职责</td><td>以 CSS 变量定义主题色（--navy #0f1f3d、--primary #2563eb、--canvas #f5f7fb）与字号间距，沉淀卡片、表格、状态标签、工具栏等通用样式类。</td></tr>
+    <tr><td>关键文件</td><td><span class="mono">frontend/src/styles.css</span></td></tr>
+    <tr><td>输入</td><td>各视图组件中的 class 名称。</td></tr>
+    <tr><td>输出</td><td>全局一致的视觉呈现。</td></tr>
+    <tr><td>依赖关系</td><td>被 main.js 引入，作用于 M3 布局与 M4/M5 全部视图。</td></tr>
+    <tr><td>整体作用</td><td>保证 18 个页面在视觉语言与信息密度上保持一致，减少页面级重复样式。</td></tr>
+  </tbody>
+</table>
+
+<h3>M3 布局框架与菜单权限</h3>
+<table class="mt">
+  <tbody>
+    <tr><td>模块职责</td><td>提供登录后的统一外壳：左侧深色导航按「核心业务管理 / 实时视频与数据管理 / 用户管理」三组展示 17 个菜单项，顶部为面包屑、运行状态胶囊、告警入口、通知入口与当前用户下拉。</td></tr>
+    <tr><td>关键文件</td><td><span class="mono">frontend/src/layout/Layout.vue</span></td></tr>
+    <tr><td>输入</td><td>登录接口返回的 <span class="mono">menus</span> 菜单树（来自 sys_role_menu）、当前路由。</td></tr>
+    <tr><td>输出</td><td>按角色可见性过滤后的侧栏菜单；当前用户昵称与角色展示。</td></tr>
+    <tr><td>依赖关系</td><td>依赖 M4 的 api.js 获取用户信息与菜单；承载 M4 所有子视图作为 router-view 容器。</td></tr>
+    <tr><td>整体作用</td><td>实现「同一套前端、不同角色看到不同菜单」的权限隔离效果，是前后端权限模型的交汇点。</td></tr>
+  </tbody>
+</table>
+
+<h3>M4 请求封装与功能视图</h3>
+<table class="mt">
+  <tbody>
+    <tr><td>模块职责</td><td>api.js 建立 axios 实例，请求头自动附加 Bearer 令牌；响应统一解包 <span class="mono">{code,msg,data}</span>，code 非 200 时 ElMessage.error 提示，HTTP 401 时清除令牌并跳转 #/login。views 下 18 个视图实现 15 个业务页面 + 登录 + 工作台 + 用户中心。</td></tr>
+    <tr><td>关键文件</td><td><span class="mono">frontend/src/api.js</span>；<span class="mono">views/</span>：Login、Dashboard、DeviceAccess、Transmit、Link、Security、Control、Linkage、Extend、Preview、Record、Enhance、Alert、Data、Ops、OpenApi、User、Profile（共 18 个，3587 行）</td></tr>
+    <tr><td>输入</td><td>用户在页面上的查询条件、表单数据、按钮动作。</td></tr>
+    <tr><td>输出</td><td>调用后端 <span class="mono">/api/**</span> 接口；以表格、KPI 卡、ECharts 图表、弹窗与抽屉呈现结果；操作反馈以消息提示给出。</td></tr>
+    <tr><td>依赖关系</td><td>依赖 M1 路由与 M2 样式；调用 M12–M23 全部控制器接口；被 M3 布局承载。</td></tr>
+    <tr><td>整体作用</td><td>是用户与业务能力的直接接触面，所有业务闭环的「发起」与「结果呈现」都发生在这里。</td></tr>
+  </tbody>
+</table>
+
+<h3>M5 登录页与认证交互</h3>
+<table class="mt">
+  <tbody>
+    <tr><td>模块职责</td><td>展示平台定位与六项特性，提供账号、密码、四位图形验证码输入；登录成功后保存 token、菜单与用户信息并进入工作台。</td></tr>
+    <tr><td>关键文件</td><td><span class="mono">frontend/src/views/Login.vue</span></td></tr>
+    <tr><td>输入</td><td>账号、密码、验证码文本与 captchaKey。</td></tr>
+    <tr><td>输出</td><td>localStorage 中的 <span class="mono">vp_token</span>、<span class="mono">vp_user</span>、<span class="mono">vp_menus</span>；跳转到 <span class="mono">#/dashboard</span>；失败时提示原因并刷新验证码。</td></tr>
+    <tr><td>依赖关系</td><td>直接调用 M12 的 <span class="mono">/api/auth/captcha</span> 与 <span class="mono">/api/auth/login</span>；不依赖布局。</td></tr>
+    <tr><td>整体作用</td><td>体系权限的起点，衔接 M9 令牌颁发与 M3 菜单渲染。</td></tr>
+  </tbody>
+</table>
+
+<h1 id="c4">四、后端接口层模块（M6–M23）</h1>
+
+<h2 id="c4-1">（一）基础支撑（M6–M11）</h2>
+
+<h3>M6 启动入口与配置</h3>
+<table class="mt">
+  <tbody>
+    <tr><td>模块职责</td><td>作为 Spring Boot 启动类，加载 application.yml 配置（端口 SERVER_PORT 默认 18090、绑定地址 SERVER_ADDRESS 默认 127.0.0.1、数据源 DB_URL/DB_USER/DB_PASS、日志文件路径、sql.init 配置）。</td></tr>
+    <tr><td>关键文件</td><td><span class="mono">VideoPlatformApplication.java</span>、<span class="mono">resources/application.yml</span>（35 行）</td></tr>
+    <tr><td>输入</td><td>环境变量与配置文件。</td></tr>
+    <tr><td>输出</td><td>HTTP 服务（127.0.0.1:18090）与数据库连接池；启动时自动执行 schema.sql 建表。</td></tr>
+    <tr><td>依赖关系</td><td>被 systemd 托管启动；为 M7–M23 提供运行容器。</td></tr>
+    <tr><td>整体作用</td><td>整个后端的装配起点，决定服务监听地址、数据库指向与初始化行为。</td></tr>
+  </tbody>
+</table>
+
+<h3>M7 统一响应与全局异常</h3>
+<table class="mt">
+  <tbody>
+    <tr><td>模块职责</td><td>ApiResponse 定义 <span class="mono">{code,msg,data}</span> 统一协议与 ok/ok(data)/fail 静态构造；BizException 携带业务错误码；GlobalExceptionHandler 把 401/403 映射为 UNAUTHORIZED/FORBIDDEN，其他业务异常映射为 400，未捕获异常映射为 500 并 log.error 记录堆栈。</td></tr>
+    <tr><td>关键文件</td><td><span class="mono">common/ApiResponse.java</span>、<span class="mono">common/BizException.java</span>、<span class="mono">common/GlobalExceptionHandler.java</span></td></tr>
+    <tr><td>输入</td><td>控制器返回值或抛出的异常。</td></tr>
+    <tr><td>输出</td><td>固定结构的 JSON 响应体与对应 HTTP 状态语义。</td></tr>
+    <tr><td>依赖关系</td><td>被 M12–M23 所有控制器使用；被 M4 api.js 按 code 消费。</td></tr>
+    <tr><td>整体作用</td><td>统一前后端契约，保证错误可被前端统一识别与提示。</td></tr>
+  </tbody>
+</table>
+
+<h3>M8 数据访问组件</h3>
+<table class="mt">
+  <tbody>
+    <tr><td>模块职责</td><td>基于 JdbcTemplate 封装 query（列表）、one（单条）、count（计数）、update、insert（GeneratedKeyHolder 取自增主键）、insertNoKey 六个方法，是后端唯一的数据访问入口。</td></tr>
+    <tr><td>关键文件</td><td><span class="mono">common/Db.java</span></td></tr>
+    <tr><td>输入</td><td>SQL 语句与参数数组。</td></tr>
+    <tr><td>输出</td><td>Map/List&lt;Map&gt; 结果集、受影响行数、自增主键。</td></tr>
+    <tr><td>依赖关系</td><td>依赖 M6 配置的数据源；被 M11–M23 所有需要读写数据库的模块调用。</td></tr>
+    <tr><td>整体作用</td><td>项目未引入 ORM，此组件承担了「持久层」的全部职责，是控制器与 MySQL 之间的唯一通道。</td></tr>
+  </tbody>
+</table>
+
+<h3>M9 认证鉴权链</h3>
+<table class="mt">
+  <tbody>
+    <tr><td>模块职责</td><td>AuthFilter 作为过滤器拦截 <span class="mono">/api/**</span>，白名单放行登录、验证码、健康检查、开放接口与屏幕取流路径，其余请求必须携带 <span class="mono">Authorization: Bearer &lt;token&gt;</span>，否则直接返回 401 JSON；TokenStore 以 ConcurrentHashMap 在内存维护会话（userId/username/nickname/roleId/roleCode/orgId/expireAt，超时取 sys_login_policy.session_timeout）；AuthContext 用 ThreadLocal 向控制器暴露当前登录用户。</td></tr>
+    <tr><td>关键文件</td><td><span class="mono">security/AuthFilter.java</span>、<span class="mono">TokenStore.java</span>、<span class="mono">AuthContext.java</span></td></tr>
+    <tr><td>输入</td><td>HTTP 请求头中的令牌。</td></tr>
+    <tr><td>输出</td><td>放行或 401 响应；当前请求线程的用户上下文。</td></tr>
+    <tr><td>依赖关系</td><td>被 M12 写入令牌；被 M10 审计服务与 M13–M23 控制器读取当前用户；依赖 sys_login_policy 的会话时长。</td></tr>
+    <tr><td>整体作用</td><td>所有受保护接口的统一门卫，也是审计「谁在操作」的身份来源。</td></tr>
+  </tbody>
+</table>
+
+<h3>M10 审计服务</h3>
+<table class="mt">
+  <tbody>
+    <tr><td>模块职责</td><td>提供 log（以当前登录用户为操作人）与 logAs（指定操作人，用于登录场景）两个入口，向 sys_audit_log 写入操作模块、动作、对象、详情、操作人、IP 与时间，并对超长字段自动截断。</td></tr>
+    <tr><td>关键文件</td><td><span class="mono">service/AuditService.java</span></td></tr>
+    <tr><td>输入</td><td>模块名、动作、对象、详情文本、可选操作人。</td></tr>
+    <tr><td>输出</td><td>sys_audit_log 新增一条记录。</td></tr>
+    <tr><td>依赖关系</td><td>依赖 M8 写库与 M9 的 AuthContext 取当前用户；被 M12–M23 的写操作与登录流程调用；审计数据被 M21 运维控制器查询展示。</td></tr>
+    <tr><td>整体作用</td><td>实现「关键操作可追溯」，支撑安全合规与事后审计。</td></tr>
+  </tbody>
+</table>
+
+<h3>M11 种子数据服务</h3>
+<table class="mt">
+  <tbody>
+    <tr><td>模块职责</td><td>实现 CommandLineRunner（@Order(1)），首次启动时幂等灌入演示数据：5 个组织、4 个角色、20 个菜单、5 个用户、登录策略、13 条系统配置、5 个设备分组、24 台多协议设备（含 2 离线、2 告警）、每台 8 条链路质量、90 个预置位、10 条云台指令、5 个录像计划、60 条录像、9 类增强算法与 5 条配置、8 条告警规则、56 条告警事件、4 个联动平台与 15 条推送日志、3 个接入方与 24 条调用日志、4 个存储节点、6 个服务状态、7 个标签、12 条归档、4 条备份、5 条审批、5 条通知、16 条审计、6 个会话、10 条抓拍。</td></tr>
+    <tr><td>关键文件</td><td><span class="mono">service/SeedService.java</span></td></tr>
+    <tr><td>输入</td><td>启动事件（无外部输入）。</td></tr>
+    <tr><td>输出</td><td>34 张表中的初始业务数据；若 sys_user 已有数据则整体跳过。</td></tr>
+    <tr><td>依赖关系</td><td>依赖 M8 写库；为 M13–M23 的全部查询与统计提供数据基础。</td></tr>
+    <tr><td>整体作用</td><td>保证系统交付即具备可演示、可验证的完整数据形态，同时避免重复启动造成数据膨胀。</td></tr>
+  </tbody>
+</table>
+
+<h2 id="c4-2">（二）认证与工作台（M12–M13）</h2>
+
+<h3>M12 认证与登录控制器</h3>
+<table class="mt">
+  <tbody>
+    <tr><td>模块职责</td><td>AuthController 提供 <span class="mono">/api/auth/captcha</span>（生成 4 位数字验证码，返回 captchaKey 与 captchaText）、<span class="mono">/api/auth/login</span>（校验证码→读登录策略→查用户→BCrypt 校验→写最后登录时间与 IP→记审计→颁发令牌→返回用户信息与菜单树）、<span class="mono">/api/auth/logout</span>、<span class="mono">/api/auth/me</span>、<span class="mono">PUT /api/auth/profile</span>、<span class="mono">POST /api/auth/password</span>（改密后移除该用户全部会话）；内部 menuTree(roleId) 按 sys_role_menu 组装菜单树。HealthController 提供白名单接口 <span class="mono">/api/health</span>。</td></tr>
+    <tr><td>关键文件</td><td><span class="mono">controller/AuthController.java</span>、<span class="mono">controller/HealthController.java</span></td></tr>
+    <tr><td>输入</td><td>账号、密码、验证码、captchaKey；新密码/资料字段；令牌头。</td></tr>
+    <tr><td>输出</td><td>token、username、nickname、roleCode、roleName、orgId、menus；健康检查返回 status/db/devices/alerts。</td></tr>
+    <tr><td>依赖关系</td><td>依赖 M8 查写 sys_user/sys_login_policy/sys_menu/sys_role_menu；依赖 M9 颁发令牌；依赖 M10 记登录审计；被 M5 登录页与 M3 布局调用。</td></tr>
+    <tr><td>整体作用</td><td>体系的入口模块，把「账号—角色—菜单」转换为前端可用的会话与菜单树。</td></tr>
+  </tbody>
+</table>
+
+<h3>M13 工作台控制器</h3>
+<table class="mt">
+  <tbody>
+    <tr><td>模块职责</td><td>提供 7 个只读统计接口：总览（设备/告警/录像/存储/审批关键指标）、设备状态分布、近 7 日告警趋势、实时码流带宽（无采样数据时按兜底逻辑合成 12 个点）、告警类型分布、通知列表、快捷统计（待办事项计数）。</td></tr>
+    <tr><td>关键文件</td><td><span class="mono">controller/DashboardController.java</span>（110 行）</td></tr>
+    <tr><td>输入</td><td>当前登录用户与其数据范围；时间范围参数。</td></tr>
+    <tr><td>输出</td><td>各 KPI 指标与图表数据数组。</td></tr>
+    <tr><td>依赖关系</td><td>跨域读取 device、alert_event、recording、storage_node、sys_export_approval、sys_notice 等表；被 Dashboard.vue 与 Layout.vue 的告警角标调用。</td></tr>
+    <tr><td>整体作用</td><td>为值班人员提供全局态势总览，是各业务模块数据的聚合出口。</td></tr>
+  </tbody>
+</table>
+
+<h2 id="c4-3">（三）设备与链路（M14–M15）</h2>
+
+<h3>M14 设备接入与远程控制控制器</h3>
+<table class="mt">
+  <tbody>
+    <tr><td>模块职责</td><td>平台最大的控制器（227 行）：设备分组增删查（有设备的分组拒绝删除）；设备列表分页（keyword/protocol/status/groupId/page/size，返回 total、rows 及在线/离线/告警数与协议分布）；设备详情（附带 presets、最近 10 条 commands、最近 24 条 link）；新增（设备编码唯一校验、默认码流地址模板）、编辑、删除；远程重启（写 ptz_command REBOOT）；云台下发；预置位新增与调用；发起取流会话（写 stream_session，返回 playUrl 指向 <span class="mono">/api/screen/stream/{id}?type=</span>）；抓拍（写 snapshot，source=ORIGINAL，文件名 snap_{id}_{ts}.jpg）；心跳上报。</td></tr>
+    <tr><td>关键文件</td><td><span class="mono">controller/DeviceController.java</span>（无独立 PreviewController，预览与云台相关接口均在此）</td></tr>
+    <tr><td>输入</td><td>设备表单字段、筛选条件、ptz 指令方向/速度、presetId、码流类型 type。</td></tr>
+    <tr><td>输出</td><td>设备与分组列表、设备详情、playUrl、抓拍记录、预置位与指令记录。</td></tr>
+    <tr><td>依赖关系</td><td>依赖 M8 操作 device/device_group/ptz_preset/ptz_command/stream_session/snapshot/link_quality；被 M4 的 DeviceAccess、Control、Preview、Transmit、Link 页调用；为 M20 数据管理提供抓拍数据来源。</td></tr>
+    <tr><td>整体作用</td><td>承载「设备→链路→预览→控制」主线的全部写入与查询，是平台最核心的业务模块。</td></tr>
+  </tbody>
+</table>
+
+<h3>M15 链路保障控制器</h3>
+<table class="mt">
+  <tbody>
+    <tr><td>模块职责</td><td>链路概览（平均质量分、平均时延、平均丢包、累计重连）；按设备查询链路采样；对指定设备下发重连（reconnect_count+1、status 置 ONLINE、刷新 last_heartbeat）；统计接口输出质量趋势、四档质量分布（≥90 优 / ≥75 良 / ≥60 中 / 其他 差）与边缘缓存 Top10。</td></tr>
+    <tr><td>关键文件</td><td><span class="mono">controller/LinkController.java</span>（55 行）</td></tr>
+    <tr><td>输入</td><td>deviceId、时间范围。</td></tr>
+    <tr><td>输出</td><td>链路指标、质量趋势序列、分布与缓存排行。</td></tr>
+    <tr><td>依赖关系</td><td>读取 link_quality、device；写 device 状态；被 Link.vue、Transmit.vue、Dashboard 状态区调用。</td></tr>
+    <tr><td>整体作用</td><td>把传输质量变成可量化、可排序、可干预的对象，支撑弱链路优先治理。</td></tr>
+  </tbody>
+</table>
+
+<h2 id="c4-4">（四）录像、增强与告警（M16–M18）</h2>
+
+<h3>M16 录像管理控制器</h3>
+<table class="mt">
+  <tbody>
+    <tr><td>模块职责</td><td>录像计划 CRUD（record_plan）；录像列表分页查询（recording 关联 device，附带设备清单与存储节点）；录像导出发起：根据 recordingId 在 sys_export_approval 写入一条 export_type='RECORD'、状态 PENDING 的审批单并返回 approvalId。</td></tr>
+    <tr><td>关键文件</td><td><span class="mono">controller/RecordController.java</span>（108 行）</td></tr>
+    <tr><td>输入</td><td>计划表单、检索条件（点位、时间、类型、关键词）、recordingId 与导出原因。</td></tr>
+    <tr><td>输出</td><td>计划列表、录像分页结果、approvalId。</td></tr>
+    <tr><td>依赖关系</td><td>写 record_plan、sys_export_approval；读 recording/device/snapshot/storage_node；审批状态由 M23 SecurityController 流转；被 Record.vue 调用。</td></tr>
+    <tr><td>整体作用</td><td>实现「录像检索—回放定位—导出受控」的合规链路，导出不直接产出文件而进入审批流。</td></tr>
+  </tbody>
+</table>
+
+<h3>M17 图像增强控制器</h3>
+<table class="mt">
+  <tbody>
+    <tr><td>模块职责</td><td>返回 9 类增强算法清单并附带强制声明 principle（「所有增强算法仅作用于展示/分析副本，不覆盖、不修改原始视频证据」）；算法启停切换；算法配置的新增、编辑、删除。</td></tr>
+    <tr><td>关键文件</td><td><span class="mono">controller/EnhanceController.java</span>（70 行）</td></tr>
+    <tr><td>输入</td><td>算法 id、启停状态、配置表单（算法、点位、时段、场景）。</td></tr>
+    <tr><td>输出</td><td>算法清单与配置列表、操作结果。</td></tr>
+    <tr><td>依赖关系</td><td>读写 enhance_algo、enhance_config；受 sys_config 中原始视频保全类配置约束；被 Enhance.vue 调用。</td></tr>
+    <tr><td>整体作用</td><td>在提供画质增强能力的同时，以字段与契约固化「证据不被修改」的合规底线。</td></tr>
+  </tbody>
+</table>
+
+<h3>M18 智能告警控制器</h3>
+<table class="mt">
+  <tbody>
+    <tr><td>模块职责</td><td>告警规则 CRUD；告警事件多条件分页（状态、类型、级别、点位、关键词），同步返回 pending/handling/handled/today 四类计数、类型分布与涉及设备；事件详情附带 alert_dispose_log 处置流水；处置接口按动作流转状态（CONFIRM→HANDLING、CLOSE→CLOSED、其他→HANDLED）并记流水；推送接口遍历 status='CONNECTED' 的 platform_link 写 link_push_log 并把事件 pushed 置 1；统计接口输出 byType/byLevel/byStatus/byDay/topDevices。</td></tr>
+    <tr><td>关键文件</td><td><span class="mono">controller/AlertController.java</span>（143 行）</td></tr>
+    <tr><td>输入</td><td>规则表单、事件筛选条件、处置动作与说明、事件 id。</td></tr>
+    <tr><td>输出</td><td>事件分页、详情与处置记录、推送结果、统计聚合。</td></tr>
+    <tr><td>依赖关系</td><td>读写 alert_rule/alert_event/alert_dispose_log/link_push_log/platform_link；被 Alert.vue、Dashboard、Layout 角标调用；向 M19 联动平台提供推送目标。</td></tr>
+    <tr><td>整体作用</td><td>告警闭环的核心，把「产生—确认—处置—关闭—推送」全部落为可查的状态与流水。</td></tr>
+  </tbody>
+</table>
+
+<h2 id="c4-5">（五）联动、数据与运维（M19–M22）</h2>
+
+<h3>M19 平台联动控制器</h3>
+<table class="mt">
+  <tbody>
+    <tr><td>模块职责</td><td>联动平台 CRUD；<span class="mono">/{id}/test</span> 立即写入一条 link_push_log（SUCCESS、response_ms=86）并把 push_count 加一；<span class="mono">/{id}/toggle</span> 切换 CONNECTED/DISCONNECTED；概览统计联动平台数、已连接数、推送次数与待推送告警。</td></tr>
+    <tr><td>关键文件</td><td><span class="mono">controller/LinkageController.java</span>（85 行）</td></tr>
+    <tr><td>输入</td><td>平台表单（名称、地址、方式、订阅事件）、平台 id。</td></tr>
+    <tr><td>输出</td><td>平台列表与推送日志；测试与切换结果。</td></tr>
+    <tr><td>依赖关系</td><td>读写 platform_link、link_push_log；被 Linkage.vue 调用；为 M18 告警推送提供 CONNECTED 目标。</td></tr>
+    <tr><td>整体作用</td><td>把平台内告警与外部系统打通，同时保留每次推送的可追溯记录。</td></tr>
+  </tbody>
+</table>
+
+<h3>M20 数据管理控制器</h3>
+<table class="mt">
+  <tbody>
+    <tr><td>模块职责</td><td>数据概览（录像、抓拍、归档、标签数量）；数据标签增删；事件归档（按 eventId 写 event_archive，编号 ARC-&lt;毫秒时间戳&gt;）；数据备份登记（写 sys_backup）；数据导出申请（在 sys_export_approval 写 export_type='DATA'、状态 PENDING）。</td></tr>
+    <tr><td>关键文件</td><td><span class="mono">controller/DataController.java</span>（88 行）</td></tr>
+    <tr><td>输入</td><td>标签名称与颜色、eventId、备份类型、导出范围与用途。</td></tr>
+    <tr><td>输出</td><td>概览指标、标签列表、归档/备份/审批记录。</td></tr>
+    <tr><td>依赖关系</td><td>读写 data_tag/event_archive/sys_backup/sys_export_approval；读 recording/snapshot/alert_event；被 Data.vue 调用；审批由 M23 流转。</td></tr>
+    <tr><td>整体作用</td><td>完成业务数据向「归档证据」的沉淀，并把导出统一收口到审批体系。</td></tr>
+  </tbody>
+</table>
+
+<h3>M21 系统运维控制器</h3>
+<table class="mt">
+  <tbody>
+    <tr><td>模块职责</td><td>运行概览（服务状态、在线设备、待处置告警、日志保留天数）；审计日志多条件分页（模块、关键词、时间）并返回 modules 与 retentionDays；系统参数配置按 cfg_key upsert（<span class="mono">POST /configs</span>）；服务重启登记（<span class="mono">POST /service/{id}/restart</span>）。</td></tr>
+    <tr><td>关键文件</td><td><span class="mono">controller/OpsController.java</span>（85 行）</td></tr>
+    <tr><td>输入</td><td>日志筛选条件、配置键值、服务 id。</td></tr>
+    <tr><td>输出</td><td>概览指标、审计日志分页、配置与服务状态。</td></tr>
+    <tr><td>依赖关系</td><td>读 sys_audit_log/service_status/sys_config；被 Ops.vue 调用；读 M10 写入的审计数据。</td></tr>
+    <tr><td>整体作用</td><td>把审计留痕、参数配置、服务状态统一呈现在运维页，是平台自身的「体检台」。</td></tr>
+  </tbody>
+</table>
+
+<h3>M22 扩展能力控制器</h3>
+<table class="mt">
+  <tbody>
+    <tr><td>模块职责</td><td>扩展概览；点位分组列表；存储节点新增与编辑（扩容）；扩展模板配置（<span class="mono">cfg_key LIKE 'extend.%'</span> 的 sys_config 集合）。</td></tr>
+    <tr><td>关键文件</td><td><span class="mono">controller/ExtendController.java</span>（70 行）</td></tr>
+    <tr><td>输入</td><td>分组表单、存储节点表单（名称、类型、容量、路径）、模板配置键值。</td></tr>
+    <tr><td>输出</td><td>概览、分组与存储节点列表、模板配置。</td></tr>
+    <tr><td>依赖关系</td><td>读写 device_group、storage_node、sys_config；被 Extend.vue 调用；与 M14 设备分组、M20 存储统计共享数据。</td></tr>
+    <tr><td>整体作用</td><td>为规模增长（点位扩容、存储扩容、协议与模板扩展）提供管理入口。</td></tr>
+  </tbody>
+</table>
+
+<h2 id="c4-6">（六）权限、安全与开放接口（M23）</h2>
+
+<h3>M23 用户权限、安全机制与开放接口</h3>
+<table class="mt">
+  <tbody>
+    <tr><td>模块职责</td><td>由三个控制器组成：<br/>① UserController（211 行）：用户权限概览；组织增删改查（有用户或子组织拒绝删除）；角色增删改查（code 唯一）；角色菜单与角色数据范围（org）绑定；用户增删改、重置密码（密码不少于 8 位并 BCrypt 存储，admin 不可删）；登录策略更新；审计日志查询。<br/>② SecurityController（84 行）：安全总览（策略、访问控制、加密配置、登录统计、最近失败、审批单）；登录策略修改；发起导出审批（PENDING）；审批通过/驳回（唯一能改审批状态的入口）。<br/>③ OpenApiController（136 行）：以 appKey/appSecret 鉴权并写 api_call_log（200/401/403），提供 <span class="mono">/api/open/stream</span>（取流）、<span class="mono">/api/open/alerts</span>（告警）、<span class="mono">/api/open/devices</span>（设备）、<span class="mono">/api/open/users</span>（组织+角色+用户）四类开放接口；接入方（api_client）增删改查与启停，新增时自动生成 ak_ 前缀 16 位 appKey 与 sk_ 前缀密钥。</td></tr>
+    <tr><td>关键文件</td><td><span class="mono">controller/UserController.java</span>、<span class="mono">SecurityController.java</span>、<span class="mono">OpenApiController.java</span></td></tr>
+    <tr><td>输入</td><td>组织/角色/用户/接入方表单、策略与审批参数、appKey/appSecret 与查询参数。</td></tr>
+    <tr><td>输出</td><td>权限与安全配置数据、审批结果、开放接口 JSON 数据与调用日志。</td></tr>
+    <tr><td>依赖关系</td><td>读写 sys_org/sys_role/sys_user/sys_menu/sys_role_menu/sys_role_org/sys_login_policy/sys_export_approval/sys_config/api_client/api_call_log；与 M12 共用用户表与登录策略，与 M16/M20 共用审批表；被 User.vue、Security.vue、OpenApi.vue 调用。</td></tr>
+    <tr><td>整体作用</td><td>定义「谁能看什么、谁能改什么、谁能审批、外部谁能调用」，是平台权限体系与对外能力的统一出口。</td></tr>
+  </tbody>
+</table>
+
+<h1 id="c5">五、数据层与部署运行层</h1>
+
+<h2>（一）数据层：34 张业务表</h2>
+<p>schema.sql 共 408 行，定义 34 张表（表名无前缀），按业务域可分为六组，全部由 M8 数据访问组件读写：</p>
+<table>
+  <caption>表 6 数据表分组与用途</caption>
+  <thead><tr><th style="width:20%">业务域</th><th style="width:44%">数据表</th><th style="width:36%">核心用途</th></tr></thead>
+  <tbody>
+    <tr><td>组织与权限</td><td>sys_org、sys_role、sys_user、sys_menu、sys_role_menu、sys_role_org、sys_login_policy</td><td>组织树、角色与数据范围、菜单权限、登录安全策略</td></tr>
+    <tr><td>审计与配置</td><td>sys_audit_log、sys_config、sys_backup、sys_export_approval、sys_notice</td><td>操作留痕、系统参数、备份记录、导出审批、通知</td></tr>
+    <tr><td>设备与链路</td><td>device_group、device、link_quality、stream_session、ptz_preset、ptz_command</td><td>点位台账、链路采样、取流会话、预置位与云台指令</td></tr>
+    <tr><td>录像与图像</td><td>record_plan、recording、snapshot、enhance_algo、enhance_config</td><td>录像计划与文件、抓拍取证、增强算法与配置</td></tr>
+    <tr><td>告警与联动</td><td>alert_rule、alert_event、alert_dispose_log、platform_link、link_push_log</td><td>告警规则与事件、处置流水、联动平台与推送日志</td></tr>
+    <tr><td>开放与数据治理</td><td>api_client、api_call_log、storage_node、service_status、data_tag、event_archive</td><td>接入方与调用日志、存储节点、服务状态、标签与归档</td></tr>
+  </tbody>
+</table>
+
+<h2>（二）部署运行层</h2>
+<p>服务器 180.130.109.231（内网 192.168.0.212，Ubuntu 24.04）上的部署关系如下：</p>
+<table>
+  <caption>表 7 部署组件与路径</caption>
+  <thead><tr><th style="width:22%">组件</th><th style="width:34%">位置 / 端口</th><th style="width:44%">说明</th></tr></thead>
+  <tbody>
+    <tr><td>后端服务</td><td>systemd 服务 video-platform.service，监听 127.0.0.1:18090</td><td>jar 包与配置位于 /data/video-platform，日志 /data/video-platform/logs/app.log</td></tr>
+    <tr><td>数据库</td><td>Docker 容器 video-mysql，宿主 127.0.0.1:3317</td><td>库 video_platform，sql.init.mode=always 启动时执行 schema.sql</td></tr>
+    <tr><td>静态资源</td><td>/data/video-platform/frontend/dist</td><td>Vite 构建产物，由 Nginx 直接托管</td></tr>
+    <tr><td>Nginx 站点</td><td>/etc/nginx/sites-available/video-platform，listen 8082 与 9502</td><td>/api/ 反向代理到 127.0.0.1:18090，其余路径 try_files 回落 index.html</td></tr>
+    <tr><td>访问入口</td><td>http://180.130.109.231:9502/</td><td>公网入口（云安全组与 ufw 均已放行）；8082 用于内网与本地隧道演示</td></tr>
+  </tbody>
+</table>
+
+<h1 id="c6">六、模块协作关系总结</h1>
+
+<h2 id="c6-1">（一）三条业务协作主线</h2>
+<p><b>主线一：设备 → 链路 → 预览 → 控制。</b>前端视频接入页调用 M14 读取设备台账与分组，实时传输与链路保障页调用 M15 读取 link_quality 并触发重连，实时预览页调用 M14 的 stream（写 stream_session 并返回 playUrl）与 snapshot（写 snapshot，source=ORIGINAL），远程控制页调用 M14 的 ptz / presets / restart（全部落 ptz_command）。工作台 M13 则把这些状态聚合成 KPI 与图表。</p>
+<p><b>主线二：告警 → 处置 → 推送 → 归档 → 导出审批。</b>智能告警页由 M18 读取 alert_event 并按动作写 alert_dispose_log（CONFIRM→HANDLING、CLOSE→CLOSED、其他→HANDLED）；推送时 M18 遍历 M19 维护的 platform_link（仅 CONNECTED）写 link_push_log 并回写 pushed=1；数据管理页调用 M20 的 archive 把事件落入 event_archive；录像页（M16）与数据页（M20）的导出均只写入 sys_export_approval（RECORD / DATA，PENDING），由 M23 的 SecurityController 审批通过或驳回，全程经 M10 记审计。</p>
+<p><b>主线三：用户权限 → 登录 → 菜单 → 审计。</b>M23 的 UserController 维护 sys_org/sys_role/sys_menu/sys_role_menu 与 sys_user；登录时 M12 通过 M8 读取这些表并在 menuTree 中组装菜单树，M9 颁发令牌并写入会话；M3 布局按返回的 menus 过滤 17 个菜单项；此后所有写操作经 M9 的 AuthContext 取得当前用户，由 M10 写入 sys_audit_log，再在 M21 运维页与 M23 审计日志中可查。</p>
+
+<h2 id="c6-2">（二）边界事实与约束</h2>
+<ul>
+  <li><b>不承担流媒体实解码。</b>平台不部署流媒体服务，实时预览与录像回放为深色渐变占位画面；<span class="mono">/api/screen/stream/{id}</span> 仅出现在 AuthFilter 白名单中，后端无对应 Controller 实现，playUrl 返回的是约定地址而非真实可播放流。</li>
+  <li><b>无 ORM、无独立 Service 层业务类。</b>除 AuditService 与 SeedService 外，业务逻辑集中在 15 个控制器内，数据访问统一经 common/Db.java；新增接口应沿用同一写法，避免引入 MyBatis 等额外依赖。</li>
+  <li><b>令牌为内存会话。</b>TokenStore 使用进程内 ConcurrentHashMap，服务重启后所有会话失效，需重新登录；单体多实例部署前需改造为共享存储。</li>
+  <li><b>导出是审批入口不是文件下载。</b>M16/M20 只负责生成 PENDING 审批单，M23 负责审批流转；真正导出动作需审批通过后另行实现。</li>
+  <li><b>种子数据幂等。</b>SeedService 以 sys_user 是否有数据为唯一判断条件，生产环境如需干净库应清空后再启动，或关闭 sql.init 与种子逻辑。</li>
+</ul>
+
+<h2 id="c6-3">（三）协作关系矩阵</h2>
+<table>
+  <caption>表 8 主要模块上下游依赖矩阵（→ 表示调用或读写依赖）</caption>
+  <thead><tr><th style="width:16%">发起模块</th><th style="width:30%">依赖对象</th><th style="width:54%">协作说明</th></tr></thead>
+  <tbody>
+    <tr><td>M4 视图 / M5 登录</td><td>→ M12、M13、M14–M23</td><td>前端所有数据均来自后端接口，经 M4 统一封装与错误处理</td></tr>
+    <tr><td>M12 认证</td><td>→ M8、M9、M10</td><td>查用户与菜单、颁发令牌、写登录与登出审计</td></tr>
+    <tr><td>M14 设备</td><td>→ M8、M10；被 M15/M16/M18/M20/M13 读</td><td>设备台账与状态是所有统计与业务关联的底座</td></tr>
+    <tr><td>M15 链路</td><td>→ M8（link_quality、device）、M10</td><td>重连会回写设备状态与心跳时间</td></tr>
+    <tr><td>M16 录像 / M20 数据</td><td>→ M8、M10、sys_export_approval</td><td>导出统一进入审批表，由 M23 流转</td></tr>
+    <tr><td>M18 告警</td><td>→ M8、M10、M19 的 platform_link</td><td>推送只面向 CONNECTED 的联动平台并写推送日志</td></tr>
+    <tr><td>M23 权限安全</td><td>→ M8、M10；被 M12/M16/M20 共用数据</td><td>提供组织角色用户与审批能力，是权限与合规收口点</td></tr>
+    <tr><td>M11 种子数据</td><td>→ M8；被 M13–M23 依赖</td><td>首次启动灌入全部业务初始数据</td></tr>
+  </tbody>
+</table>
+
+<h1 id="c7">七、目录结构速查</h1>
+<table>
+  <caption>表 9 关键目录与文件一览</caption>
+  <thead><tr><th style="width:44%">路径</th><th style="width:56%">说明</th></tr></thead>
+  <tbody>
+    <tr><td class="mono">video-platform/backend/src/main/java/com/videoiot/</td><td>后端源码根目录</td></tr>
+    <tr><td class="mono">.../common/</td><td>ApiResponse、BizException、Db、GlobalExceptionHandler（M7、M8）</td></tr>
+    <tr><td class="mono">.../security/</td><td>AuthFilter、TokenStore、AuthContext（M9）</td></tr>
+    <tr><td class="mono">.../service/</td><td>AuditService、SeedService（M10、M11）</td></tr>
+    <tr><td class="mono">.../controller/</td><td>15 个控制器，共 102 个映射接口（M12–M23）</td></tr>
+    <tr><td class="mono">.../resources/application.yml</td><td>端口、数据源、日志与 SQL 初始化配置（M6）</td></tr>
+    <tr><td class="mono">.../resources/schema.sql</td><td>34 张表 DDL</td></tr>
+    <tr><td class="mono">video-platform/frontend/src/</td><td>main.js、App.vue、router.js、api.js、styles.css、layout/、views/（M1–M5）</td></tr>
+    <tr><td class="mono">video-platform/docs/</td><td>操作说明、测试报告、架构说明及页面截图</td></tr>
+  </tbody>
+</table>
+
+<p class="callout">说明：本文档基于 video-platform 仓库当前代码与目录结构实测整理，接口数量以 15 个控制器中 GetMapping/PostMapping/PutMapping/DeleteMapping 注解统计为 102 个，数据表以 schema.sql 中 CREATE TABLE 统计为 34 张。后续如新增接口或调整模块边界，请同步更新本文档与项目记忆。</p>
+
+</section>
+</body>
+</html>

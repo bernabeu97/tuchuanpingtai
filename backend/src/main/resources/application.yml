@@ -1,0 +1,35 @@
+server:
+  port: ${SERVER_PORT:18090}
+  address: ${SERVER_ADDRESS:127.0.0.1}
+  servlet:
+    context-path: /
+  compression:
+    enabled: true
+    mime-types: application/json,text/html,text/css,application/javascript
+
+spring:
+  application:
+    name: video-platform
+  datasource:
+    url: ${DB_URL:jdbc:mysql://127.0.0.1:3317/video_platform?useUnicode=true&characterEncoding=utf8&serverTimezone=Asia/Shanghai&allowPublicKeyRetrieval=true&useSSL=false&allowMultiQueries=true}
+    username: ${DB_USER:video}
+    password: ${DB_PASS:video}
+    driver-class-name: com.mysql.cj.jdbc.Driver
+    hikari:
+      maximum-pool-size: 16
+      minimum-idle: 2
+  sql:
+    init:
+      mode: always
+      schema-locations: classpath:schema.sql
+      continue-on-error: true
+  jackson:
+    time-zone: Asia/Shanghai
+    date-format: yyyy-MM-dd HH:mm:ss
+
+logging:
+  level:
+    root: INFO
+    com.videoiot: INFO
+  file:
+    name: ${LOG_FILE:/data/video-platform/logs/app.log}
